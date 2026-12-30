@@ -3,191 +3,361 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Crypton — Self-Study Monitor Prototype</title>
+  <title>CRYPTON v2 — AI Self-Study Monitor</title>
   <style>
     :root {
-      --bg: #070b14;
-      --panel: #111827;
-      --panel-soft: #172033;
-      --border: #243047;
-      --text: #f3f4f6;
+      --bg: #040711;
+      --glass: rgba(15, 23, 42, 0.62);
+      --glass-strong: rgba(17, 25, 45, 0.82);
+      --glass-soft: rgba(30, 41, 59, 0.48);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-glow: rgba(34, 211, 238, 0.42);
+      --text: #f8fafc;
       --muted: #94a3b8;
-      --cyan: #06b6d4;
+      --cyan: #22d3ee;
+      --indigo: #818cf8;
       --green: #10b981;
       --amber: #f59e0b;
-      --red: #ef4444;
+      --red: #f43f5e;
+      --wa: #25d366;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 20px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 18px;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(34, 211, 238, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(129, 140, 248, 0.14), transparent 38%),
+        radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.08), transparent 42%);
+    }
 
     /* Top Bar */
     .topbar {
-      max-width: 1180px; margin: 0 auto 20px; display: flex; flex-wrap: wrap;
-      align-items: center; justify-content: space-between; gap: 14px;
-      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px 20px;
+      max-width: 1220px;
+      margin: 0 auto 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--glass-strong);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 20px;
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.35);
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-dot {
-      width: 12px; height: 12px; border-radius: 50%; background: var(--cyan);
-      box-shadow: 0 0 12px var(--cyan);
-    }
-    .brand h1 { font-size: 1.25rem; letter-spacing: 1px; }
-    .brand span { font-size: 0.78rem; color: var(--muted); display: block; }
 
-    .tabs { display: flex; gap: 8px; background: var(--bg); padding: 5px; border-radius: 10px; }
-    .tab-btn {
-      border: none; background: transparent; color: var(--muted); padding: 9px 16px;
-      border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.9rem; display: flex; align-items: center; gap: 8px;
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-orb {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.25), rgba(129, 140, 248, 0.35));
+      border: 1px solid var(--border-glow);
+      display: grid; place-items: center;
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.3);
     }
-    .tab-btn.active { background: var(--cyan); color: #041016; }
+    .brand-orb::after {
+      content: ""; width: 11px; height: 11px; border-radius: 50%;
+      background: var(--cyan); box-shadow: 0 0 12px var(--cyan);
+    }
+    .brand h1 {
+      font-size: 1.2rem; letter-spacing: 2px; font-weight: 800;
+      background: linear-gradient(90deg, #fff, var(--cyan));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .brand span { font-size: 0.74rem; color: var(--muted); display: block; margin-top: 1px; }
+
+    .tabs {
+      display: flex; gap: 6px; background: rgba(4, 7, 17, 0.75);
+      border: 1px solid var(--border); padding: 5px; border-radius: 12px;
+    }
+    .tab-btn {
+      border: none; background: transparent; color: var(--muted);
+      padding: 9px 16px; border-radius: 9px; cursor: pointer;
+      font-weight: 600; font-size: 0.86rem; display: flex; align-items: center; gap: 8px;
+      transition: all 0.2s ease;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--cyan), #0ea5e9);
+      color: #03111c; box-shadow: 0 0 18px rgba(34, 211, 238, 0.35);
+    }
     .badge {
-      background: var(--red); color: #fff; font-size: 0.72rem; padding: 2px 7px;
+      background: var(--red); color: #fff; font-size: 0.7rem; padding: 2px 7px;
       border-radius: 99px; font-weight: 700; display: none;
     }
     .badge.show { display: inline-block; }
 
-    .mode-switch {
-      display: flex; align-items: center; gap: 8px; font-size: 0.82rem; color: var(--muted);
+    .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .ai-chip {
+      font-size: 0.74rem; font-weight: 600; padding: 6px 11px; border-radius: 99px;
+      background: rgba(34, 211, 238, 0.1); border: 1px solid rgba(34, 211, 238, 0.3);
+      color: var(--cyan);
     }
-    .mode-switch select {
-      background: var(--bg); color: var(--text); border: 1px solid var(--border);
-      padding: 6px 10px; border-radius: 8px; font-size: 0.82rem;
+    .ai-chip.warn { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.35); color: var(--amber); }
+
+    select.glass-select {
+      background: rgba(4, 7, 17, 0.85); color: var(--text);
+      border: 1px solid var(--border); padding: 7px 11px;
+      border-radius: 10px; font-size: 0.8rem; outline: none; cursor: pointer;
     }
 
-    /* Layout */
-    .container { max-width: 1180px; margin: 0 auto; }
-    .view { display: none; }
+    /* Container & Glass Cards */
+    .container { max-width: 1220px; margin: 0 auto; }
+    .view { display: none; animation: fadeIn 0.22s ease; }
     .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-    .grid-2 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; }
-    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+    .grid-main { display: grid; grid-template-columns: 1.22fr 1fr; gap: 20px; }
+    .grid-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 900px) { .grid-main, .grid-equal { grid-template-columns: 1fr; } }
 
     .card {
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: 14px; padding: 18px;
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
     }
-    .card h2 { font-size: 1rem; margin-bottom: 14px; color: #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
+    .card-header {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; margin-bottom: 14px; flex-wrap: wrap;
+    }
+    .card-title { font-size: 0.96rem; font-weight: 700; color: #e2e8f0; letter-spacing: 0.3px; }
+    .card-sub { font-size: 0.76rem; color: var(--muted); }
 
-    /* Camera Box */
+    /* Camera Viewport + AI HUD */
     .cam-wrap {
-      position: relative; width: 100%; aspect-ratio: 4 / 3; background: #020617;
-      border-radius: 12px; overflow: hidden; border: 2px solid var(--border);
+      position: relative; width: 100%; aspect-ratio: 4 / 3;
+      background: #020617; border-radius: 14px; overflow: hidden;
+      border: 2px solid var(--border); transition: border-color 0.25s, box-shadow 0.25s;
     }
-    .cam-wrap.status-studying { border-color: var(--green); }
-    .cam-wrap.status-break { border-color: var(--amber); }
-    .cam-wrap.status-away { border-color: var(--red); box-shadow: 0 0 22px rgba(239, 68, 68, 0.35); }
+    .cam-wrap.status-studying { border-color: var(--green); box-shadow: 0 0 24px rgba(16, 185, 129, 0.22); }
+    .cam-wrap.status-break { border-color: var(--amber); box-shadow: 0 0 22px rgba(245, 158, 11, 0.2); }
+    .cam-wrap.status-away { border-color: var(--red); box-shadow: 0 0 28px rgba(244, 63, 94, 0.38); }
 
-    video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+    video, canvas.hud-canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; transform: scaleX(-1);
+    }
+    canvas.hud-canvas { pointer-events: none; }
+
     .cam-placeholder {
       position: absolute; inset: 0; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; color: var(--muted); text-align: center; padding: 20px; gap: 8px;
+      align-items: center; justify-content: center; text-align: center;
+      padding: 24px; gap: 10px; color: var(--muted); z-index: 2;
+      background: radial-gradient(circle at center, rgba(34, 211, 238, 0.08), rgba(2, 6, 23, 0.95));
     }
+    .cam-placeholder strong { color: var(--text); font-size: 1rem; }
+
     .cam-hud-top {
-      position: absolute; top: 12px; left: 12px; right: 12px;
+      position: absolute; top: 12px; left: 12px; right: 12px; z-index: 3;
       display: flex; justify-content: space-between; align-items: center; pointer-events: none;
     }
-    .pill {
-      padding: 5px 12px; border-radius: 99px; font-size: 0.78rem; font-weight: 700;
-      background: rgba(7, 11, 20, 0.8); border: 1px solid var(--border); backdrop-filter: blur(6px);
-    }
-    .pill.green { color: var(--green); border-color: var(--green); }
-    .pill.amber { color: var(--amber); border-color: var(--amber); }
-    .pill.red { color: var(--red); border-color: var(--red); }
-
     .cam-hud-bottom {
-      position: absolute; bottom: 12px; left: 12px; right: 12px;
-      background: rgba(7, 11, 20, 0.82); border: 1px solid var(--border);
-      border-radius: 10px; padding: 9px 12px; display: flex; justify-content: space-between; font-size: 0.8rem;
+      position: absolute; bottom: 12px; left: 12px; right: 12px; z-index: 3;
+      background: rgba(4, 7, 17, 0.78); backdrop-filter: blur(10px);
+      border: 1px solid var(--border); border-radius: 11px;
+      padding: 9px 13px; display: flex; justify-content: space-between; gap: 10px;
+      font-size: 0.78rem;
     }
 
-    /* Timer & Controls */
+    .pill {
+      padding: 5px 12px; border-radius: 99px; font-size: 0.74rem; font-weight: 700;
+      background: rgba(4, 7, 17, 0.8); border: 1px solid var(--border);
+      backdrop-filter: blur(8px); letter-spacing: 0.4px;
+    }
+    .pill.green { color: var(--green); border-color: rgba(16, 185, 129, 0.55); }
+    .pill.amber { color: var(--amber); border-color: rgba(245, 158, 11, 0.55); }
+    .pill.red { color: var(--red); border-color: rgba(244, 63, 94, 0.65); }
+    .pill.cyan { color: var(--cyan); border-color: rgba(34, 211, 238, 0.55); }
+
+    /* Subject Selector */
+    .subject-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .subj-btn {
+      flex: 1; min-width: 82px; padding: 8px 10px; border-radius: 10px;
+      background: var(--glass-soft); border: 1px solid var(--border);
+      color: var(--muted); font-size: 0.8rem; font-weight: 600; cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .subj-btn:hover { color: var(--text); border-color: rgba(34, 211, 238, 0.35); }
+    .subj-btn.active {
+      background: rgba(34, 211, 238, 0.16); border-color: var(--cyan);
+      color: var(--cyan); box-shadow: 0 0 14px rgba(34, 211, 238, 0.2);
+    }
+
+    /* Animated SVG Focus Ring */
+    .ring-stage {
+      position: relative; width: 204px; height: 204px; margin: 6px auto 14px;
+      display: grid; place-items: center;
+    }
+    .ring-stage svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+    .ring-bg { fill: none; stroke: rgba(148, 163, 184, 0.14); stroke-width: 10; }
+    .ring-progress {
+      fill: none; stroke: var(--cyan); stroke-width: 10; stroke-linecap: round;
+      stroke-dasharray: 565.48; stroke-dashoffset: 565.48;
+      transition: stroke-dashoffset 0.6s ease, stroke 0.3s ease;
+      filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.55));
+    }
+    .ring-center { text-align: center; z-index: 1; }
     .timer-display {
-      font-size: 3.1rem; font-weight: 800; text-align: center; letter-spacing: 2px;
-      font-variant-numeric: tabular-nums; margin: 14px 0 6px; color: var(--cyan);
+      font-size: 1.85rem; font-weight: 800; letter-spacing: 1.5px;
+      font-variant-numeric: tabular-nums; color: var(--text);
     }
-    .timer-sub { text-align: center; font-size: 0.84rem; color: var(--muted); margin-bottom: 18px; }
+    .timer-meta { font-size: 0.74rem; color: var(--cyan); margin-top: 3px; font-weight: 600; }
+    .goal-meta { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
 
-    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    /* Buttons */
+    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
     button.action {
-      padding: 12px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer;
-      font-size: 0.9rem; transition: opacity 0.15s;
+      padding: 11px 12px; border: none; border-radius: 11px; font-weight: 700;
+      cursor: pointer; font-size: 0.84rem; transition: transform 0.12s, opacity 0.15s;
     }
-    button.action:disabled { opacity: 0.4; cursor: not-allowed; }
-    .btn-start { background: var(--green); color: #031a11; }
-    .btn-break { background: var(--amber); color: #1c1002; }
-    .btn-proof { background: var(--panel-soft); color: var(--text); border: 1px solid var(--border); }
-    .btn-stop { background: var(--red); color: #fff; }
+    button.action:active:not(:disabled) { transform: scale(0.98); }
+    button.action:disabled { opacity: 0.38; cursor: not-allowed; }
+    .btn-start { background: linear-gradient(135deg, #10b981, #059669); color: #021d14; }
+    .btn-break { background: linear-gradient(135deg, #f59e0b, #d97706); color: #1f1002; }
+    .btn-proof { background: var(--glass-soft); color: var(--text); border: 1px solid var(--border); }
+    .btn-stop { background: linear-gradient(135deg, #f43f5e, #e11d48); color: #fff; }
+    .btn-wa {
+      width: 100%; background: linear-gradient(135deg, #25d366, #16a34a);
+      color: #031f0d; margin-top: 8px;
+    }
+    .btn-copy {
+      width: 100%; background: var(--glass-soft); color: var(--text);
+      border: 1px solid var(--border); margin-top: 8px;
+    }
+    .btn-warn-mentor {
+      background: rgba(244, 63, 94, 0.18); color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.45); padding: 7px 12px;
+      border-radius: 9px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-warn-mentor:hover { background: rgba(244, 63, 94, 0.28); }
 
-    .metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
+    /* Metrics & Subject Bars */
+    .metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
     .metric {
-      background: var(--panel-soft); border: 1px solid var(--border);
-      border-radius: 10px; padding: 12px;
+      background: var(--glass-soft); border: 1px solid var(--border);
+      border-radius: 12px; padding: 11px 13px;
     }
-    .metric .label { font-size: 0.76rem; color: var(--muted); }
-    .metric .val { font-size: 1.25rem; font-weight: 700; margin-top: 4px; }
+    .metric .label { font-size: 0.72rem; color: var(--muted); }
+    .metric .val { font-size: 1.18rem; font-weight: 800; margin-top: 3px; }
 
+    .subject-bars { display: flex; flex-direction: column; gap: 9px; margin-top: 14px; }
+    .sbar-item { font-size: 0.76rem; }
+    .sbar-head { display: flex; justify-content: space-between; margin-bottom: 4px; color: var(--muted); }
+    .sbar-head strong { color: var(--text); }
+    .sbar-track { height: 7px; border-radius: 99px; background: rgba(148, 163, 184, 0.14); overflow: hidden; }
+    .sbar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--cyan), var(--indigo)); width: 0%; transition: width 0.4s ease; }
+
+    /* Alerts & Mentor Warning Banner */
     .alert-banner {
-      margin-top: 14px; padding: 12px; border-radius: 10px; background: rgba(239, 68, 68, 0.14);
-      border: 1px solid var(--red); color: #fecaca; font-size: 0.85rem; display: none;
+      margin-top: 12px; padding: 11px 13px; border-radius: 11px;
+      background: rgba(244, 63, 94, 0.14); border: 1px solid var(--red);
+      color: #fecdd3; font-size: 0.82rem; display: none;
     }
     .alert-banner.show { display: block; }
 
-    /* Parent / Mentor Dashboard */
-    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+    .mentor-ping-toast {
+      margin-top: 12px; padding: 12px 14px; border-radius: 11px;
+      background: rgba(129, 140, 248, 0.18); border: 1px solid var(--indigo);
+      color: #e0e7ff; font-size: 0.84rem; display: none;
+      justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .mentor-ping-toast.show { display: flex; }
+
+    /* Mentor Dashboard Specifics */
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
     @media (max-width: 760px) { .stats-row { grid-template-columns: repeat(2, 1fr); } }
 
-    .batch-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
-    @media (max-width: 860px) { .batch-grid { grid-template-columns: repeat(2, 1fr); } }
-    .student-tile {
-      background: var(--panel-soft); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+    .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filter-btn {
+      background: var(--glass-soft); border: 1px solid var(--border); color: var(--muted);
+      padding: 5px 11px; border-radius: 99px; font-size: 0.74rem; font-weight: 600; cursor: pointer;
     }
-    .student-tile.live-user { border-color: var(--cyan); }
-    .student-name { font-weight: 700; font-size: 0.92rem; margin-bottom: 4px; }
-    .student-meta { font-size: 0.78rem; color: var(--muted); margin-bottom: 8px; }
+    .filter-btn.active { background: rgba(34, 211, 238, 0.18); color: var(--cyan); border-color: var(--cyan); }
 
-    .log-list { max-height: 290px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .batch-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    @media (max-width: 900px) { .batch-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 520px) { .batch-grid { grid-template-columns: 1fr; } }
+
+    .student-tile {
+      background: var(--glass-soft); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; transition: border-color 0.2s;
+    }
+    .student-tile.live-user { border-color: rgba(34, 211, 238, 0.55); background: rgba(34, 211, 238, 0.06); }
+    .student-tile.hidden { display: none; }
+    .student-name { font-weight: 700; font-size: 0.9rem; margin-bottom: 3px; }
+    .student-meta { font-size: 0.75rem; color: var(--muted); margin-bottom: 9px; }
+
+    /* Focus Chart */
+    .chart-box {
+      position: relative; width: 100%; height: 210px;
+      background: rgba(4, 7, 17, 0.55); border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden;
+    }
+    #focusChart { width: 100%; height: 100%; display: block; }
+    .chart-legend {
+      display: flex; gap: 14px; font-size: 0.73rem; color: var(--muted); margin-top: 10px; flex-wrap: wrap;
+    }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+
+    /* Logs & Proof Gallery */
+    .log-list { max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
     .log-item {
-      background: var(--panel-soft); border-left: 3px solid var(--cyan);
-      padding: 10px 12px; border-radius: 8px; font-size: 0.84rem;
+      background: var(--glass-soft); border-left: 3px solid var(--cyan);
+      padding: 9px 12px; border-radius: 9px; font-size: 0.8rem; line-height: 1.4;
     }
     .log-item.danger { border-left-color: var(--red); }
     .log-item.warn { border-left-color: var(--amber); }
-    .log-time { font-size: 0.72rem; color: var(--muted); display: block; margin-bottom: 2px; }
+    .log-time { font-size: 0.7rem; color: var(--muted); display: block; margin-bottom: 2px; }
 
-    .proof-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 12px; max-height: 340px; overflow-y: auto; }
+    .proof-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 12px; max-height: 310px; overflow-y: auto;
+    }
     .proof-card {
-      background: var(--panel-soft); border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+      background: var(--glass-soft); border: 1px solid var(--border);
+      border-radius: 11px; overflow: hidden;
     }
     .proof-card img { width: 100%; display: block; }
-    .proof-meta { padding: 8px; font-size: 0.74rem; color: var(--muted); display: flex; justify-content: space-between; }
+    .proof-meta { padding: 7px 9px; font-size: 0.71rem; color: var(--muted); display: flex; justify-content: space-between; }
 
-    .empty-msg { color: var(--muted); font-size: 0.85rem; padding: 16px 0; text-align: center; }
-    .note { margin-top: 12px; font-size: 0.76rem; color: var(--muted); line-height: 1.45; }
+    .empty-msg { color: var(--muted); font-size: 0.82rem; padding: 22px 10px; text-align: center; }
+    .note { margin-top: 12px; font-size: 0.75rem; color: var(--muted); line-height: 1.45; }
+    .wa-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; margin-top: 12px; }
   </style>
 </head>
 <body>
 
   <header class="topbar">
     <div class="brand">
-      <div class="brand-dot"></div>
+      <div class="brand-orb"></div>
       <div>
         <h1>CRYPTON</h1>
-        <span>Self-Study Verification &amp; Coaching Monitor</span>
+        <span>AI Self-Study Verification • Coaching &amp; Parent Suite</span>
       </div>
     </div>
 
     <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('student', this)">Student Study Desk</button>
-      <button class="tab-btn" onclick="switchTab('mentor', this)">
-        Parent / Mentor Dashboard
+      <button class="tab-btn active" data-tab="student">Student Desk</button>
+      <button class="tab-btn" data-tab="mentor">
+        Parent / Mentor
         <span id="alertBadge" class="badge">0</span>
       </button>
     </div>
 
-    <div class="mode-switch">
-      <label for="modeSelect">Timing:</label>
-      <select id="modeSelect" onchange="updateMode()">
+    <div class="topbar-right">
+      <span id="aiEngineChip" class="ai-chip">Loading AI Vision...</span>
+      <select id="modeSelect" class="glass-select" title="Switch Demo or Real Timing">
         <option value="demo" selected>Demo Mode (15s proof / 5s alert)</option>
         <option value="real">Real Mode (30m proof / 2m alert)</option>
       </select>
@@ -197,52 +367,95 @@
   <main class="container">
     <!-- ================= STUDENT VIEW ================= -->
     <section id="studentView" class="view active">
-      <div class="grid-2">
+      <div class="grid-main">
+        <!-- Left: AI Camera Feed -->
         <div class="card">
-          <h2>
-            <span>Live Study Camera (On-Device Check)</span>
-            <span id="camStateText" style="font-size:0.78rem;color:var(--muted);">Camera Off</span>
-          </h2>
+          <div class="card-header">
+            <div>
+              <div class="card-title">Live AI Study Camera (On-Device)</div>
+              <div class="card-sub">Face presence &amp; gaze checked locally — no video leaves your device</div>
+            </div>
+            <span id="camStateText" class="pill">CAMERA OFF</span>
+          </div>
 
           <div id="camWrap" class="cam-wrap">
             <video id="video" autoplay playsinline muted></video>
+            <canvas id="hudCanvas" class="hud-canvas"></canvas>
+
             <div id="camPlaceholder" class="cam-placeholder">
-              <strong>Camera activates only when Study Timer starts</strong>
-              <span>No video is streamed to any server. Presence is checked locally, and only periodic proof snapshots are saved.</span>
+              <strong>AI Vision activates only when Study Timer starts</strong>
+              <span>Tracks face presence, blocked lens, and sustained distractions. Captures compressed study proofs at fixed intervals.</span>
             </div>
+
             <div class="cam-hud-top">
               <span id="livePill" class="pill">IDLE</span>
-              <span id="nextProofPill" class="pill">Next proof: --</span>
+              <span id="nextProofPill" class="pill cyan">Next proof: --</span>
             </div>
+
             <div class="cam-hud-bottom">
-              <span id="visionDetail">Waiting to calibrate desk...</span>
-              <span id="awayCounterText">Away timer: 0s</span>
+              <span id="visionDetail">Ready to start session...</span>
+              <span id="awayCounterText">Away: 0s</span>
             </div>
           </div>
 
           <div id="studentAlertBox" class="alert-banner"></div>
+          <div id="mentorPingToast" class="mentor-ping-toast">
+            <span id="mentorPingText"></span>
+            <button id="dismissPingBtn" class="filter-btn active">Got it</button>
+          </div>
+
           <p class="note">
-            <strong>How to test live:</strong> Click <em>Start Study Session</em> while seated. Step out of the frame or cover the webcam with your hand for 5 seconds to trigger a real mentor alert.
+            <strong>Live Demo Tip:</strong> Session start karke apna face camera ke saamne rakhein (AI green tracking box dikhega). Test karne ke liye 5 second ke liye frame se bahar jayein ya lens par haath rakh dein.
           </p>
         </div>
 
+        <!-- Right: Subject, Focus Ring & Controls -->
         <div class="card">
-          <h2><span>Verified Study Timer</span><span style="font-size:0.78rem;color:var(--muted);">Student: You (JEE Batch A)</span></h2>
+          <div class="card-header">
+            <div>
+              <div class="card-title">Verified Study Timer</div>
+              <div class="card-sub">Student: Priyanshu (JEE Batch A)</div>
+            </div>
+            <select id="goalSelect" class="glass-select" title="Daily Goal">
+              <option value="180" selected>Goal: 3m (Demo)</option>
+              <option value="7200">Goal: 2 Hours</option>
+              <option value="14400">Goal: 4 Hours</option>
+              <option value="21600">Goal: 6 Hours</option>
+            </select>
+          </div>
 
-          <div id="timerDisplay" class="timer-display">00:00:00</div>
-          <div id="timerSub" class="timer-sub">Timer only counts verified desk time</div>
+          <!-- Subject Selector -->
+          <div class="subject-row" id="subjectRow">
+            <button class="subj-btn active" data-subj="Physics">Physics</button>
+            <button class="subj-btn" data-subj="Chemistry">Chemistry</button>
+            <button class="subj-btn" data-subj="Maths">Maths</button>
+            <button class="subj-btn" data-subj="Revision">Revision</button>
+          </div>
 
-          <div class="btn-row">
-            <button id="startBtn" class="action btn-start" onclick="startSession()">Start Study Session</button>
-            <button id="breakBtn" class="action btn-break" onclick="toggleBreak()" disabled>Take 5-Min Break</button>
-            <button id="proofBtn" class="action btn-proof" onclick="captureProof('Manual Check')" disabled>Capture Proof Now</button>
-            <button id="stopBtn" class="action btn-stop" onclick="stopSession()" disabled>End Session</button>
+          <!-- Animated SVG Focus Ring -->
+          <div class="ring-stage">
+            <svg viewBox="0 0 200 200" width="204" height="204">
+              <circle class="ring-bg" cx="100" cy="100" r="90"></circle>
+              <circle id="ringProgress" class="ring-progress" cx="100" cy="100" r="90"></circle>
+            </svg>
+            <div class="ring-center">
+              <div id="timerDisplay" class="timer-display">00:00:00</div>
+              <div id="activeSubjLabel" class="timer-meta">Physics • 0% of Goal</div>
+              <div id="faceConfLabel" class="goal-meta">AI Confidence: --</div>
+            </div>
+          </div>
+
+          <div class="btn-grid">
+            <button id="startBtn" class="action btn-start">Start Study Session</button>
+            <button id="breakBtn" class="action btn-break" disabled>Take 5-Min Break</button>
+            <button id="proofBtn" class="action btn-proof" disabled>Capture Proof Now</button>
+            <button id="stopBtn" class="action btn-stop" disabled>End Session</button>
           </div>
 
           <div class="metrics-grid">
             <div class="metric">
               <div class="label">Focus Score</div>
-              <div id="focusScoreVal" class="val">100%</div>
+              <div id="focusScoreVal" class="val" style="color:var(--green);">100%</div>
             </div>
             <div class="metric">
               <div class="label">Proofs Captured</div>
@@ -250,12 +463,20 @@
             </div>
             <div class="metric">
               <div class="label">Alerts Triggered</div>
-              <div id="alertCountVal" class="val">0</div>
+              <div id="alertCountVal" class="val" style="color:var(--red);">0</div>
             </div>
             <div class="metric">
-              <div class="label">Break Remaining</div>
-              <div id="breakTimeVal" class="val">05:00</div>
+              <div class="label">Break Left</div>
+              <div id="breakTimeVal" class="val" style="color:var(--amber);">05:00</div>
             </div>
+          </div>
+
+          <!-- Per-Subject Time Bars -->
+          <div class="subject-bars" id="subjectBarsStudent"></div>
+
+          <div class="wa-row">
+            <button id="waShareStudentBtn" class="action btn-wa">Share on WhatsApp</button>
+            <button id="copyReportStudentBtn" class="action btn-copy">Copy Report</button>
           </div>
         </div>
       </div>
@@ -265,81 +486,143 @@
     <section id="mentorView" class="view">
       <div class="stats-row">
         <div class="metric">
-          <div class="label">Live Student Status</div>
+          <div class="label">Live Status</div>
           <div id="mentorLiveStatus" class="val" style="color:var(--muted);">IDLE</div>
         </div>
         <div class="metric">
-          <div class="label">Verified Self-Study</div>
+          <div class="label">Verified Study Time</div>
           <div id="mentorStudyTime" class="val" style="color:var(--cyan);">00:00:00</div>
         </div>
         <div class="metric">
-          <div class="label">Absence / Tamper Alerts</div>
-          <div id="mentorAlertTotal" class="val" style="color:var(--red);">0</div>
+          <div class="label">Focus Consistency</div>
+          <div id="mentorFocusScore" class="val" style="color:var(--green);">100%</div>
         </div>
         <div class="metric">
-          <div class="label">Proof Snapshots Logged</div>
-          <div id="mentorProofTotal" class="val" style="color:var(--green);">0</div>
+          <div class="label">Alerts / Proofs</div>
+          <div id="mentorAlertProofVal" class="val">0 / 0</div>
         </div>
       </div>
 
-      <div class="card" style="margin-bottom:20px;">
-        <h2><span>Coaching Batch Overview (Live Grid)</span><span style="font-size:0.78rem;color:var(--muted);">JEE Target Batch — 4 Students</span></h2>
-        <div class="batch-grid">
-          <div class="student-tile live-user">
-            <div class="student-name">You (Live Demo)</div>
-            <div class="student-meta">Verified: <span id="tileStudyTime">00:00:00</span></div>
+      <!-- Focus Timeline Chart + Subject Breakdown -->
+      <div class="grid-main" style="margin-bottom: 20px;">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Live Focus Timeline Chart</div>
+              <div class="card-sub">Rolling focus % curve with second-by-second presence bars</div>
+            </div>
+            <button id="sendWarningBtn" class="btn-warn-mentor">Send Live Warning to Student</button>
+          </div>
+          <div class="chart-box">
+            <canvas id="focusChart"></canvas>
+          </div>
+          <div class="chart-legend">
+            <span><i class="dot" style="background:var(--cyan);"></i>Focus % Curve</span>
+            <span><i class="dot" style="background:var(--green);"></i>Studying</span>
+            <span><i class="dot" style="background:var(--amber);"></i>Break</span>
+            <span><i class="dot" style="background:var(--red);"></i>Away / Blocked</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Subject Distribution &amp; Report</div>
+              <div class="card-sub">Verified self-study hours split by subject</div>
+            </div>
+          </div>
+          <div class="subject-bars" id="subjectBarsMentor"></div>
+          <div class="wa-row" style="margin-top: 18px;">
+            <button id="waShareMentorBtn" class="action btn-wa">WhatsApp Report</button>
+            <button id="copyReportMentorBtn" class="action btn-copy">Copy Summary</button>
+          </div>
+          <p class="note">
+            Report automatically includes date, verified study duration, focus score, subject breakdown, proof count, and absence alerts.
+          </p>
+        </div>
+      </div>
+
+      <!-- Coaching Batch Grid -->
+      <div class="card" style="margin-bottom: 20px;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Coaching Batch Overview (Live Grid)</div>
+            <div class="card-sub">JEE Target Batch — Filter students by real-time status</div>
+          </div>
+          <div class="filter-pills" id="batchFilters">
+            <button class="filter-btn active" data-filter="ALL">All (4)</button>
+            <button class="filter-btn" data-filter="STUDYING">Studying</button>
+            <button class="filter-btn" data-filter="BREAK">On Break</button>
+            <button class="filter-btn" data-filter="AWAY">Away</button>
+          </div>
+        </div>
+
+        <div class="batch-grid" id="batchGrid">
+          <div class="student-tile live-user" id="liveUserTile" data-status="IDLE">
+            <div class="student-name">Priyanshu (Live Demo)</div>
+            <div class="student-meta"><span id="tileSubj">Physics</span> • <span id="tileStudyTime">00:00:00</span></div>
             <span id="tileStatusPill" class="pill">IDLE</span>
           </div>
-          <div class="student-tile">
+          <div class="student-tile" data-status="STUDYING">
             <div class="student-name">Aarav Sharma</div>
-            <div class="student-meta">Verified: 02:14:30</div>
+            <div class="student-meta">Physics • 02:14:30</div>
             <span class="pill green">STUDYING</span>
           </div>
-          <div class="student-tile">
+          <div class="student-tile" data-status="BREAK">
             <div class="student-name">Diya Verma</div>
-            <div class="student-meta">Verified: 01:45:10</div>
-            <span class="pill amber">ON BREAK (3m)</span>
+            <div class="student-meta">Chemistry • 01:45:10</div>
+            <span class="pill amber">BREAK (3m)</span>
           </div>
-          <div class="student-tile">
+          <div class="student-tile" data-status="AWAY">
             <div class="student-name">Rohan Singh</div>
-            <div class="student-meta">Verified: 00:52:00</div>
+            <div class="student-meta">Maths • 00:52:00</div>
             <span class="pill red">AWAY — ALERTED</span>
           </div>
         </div>
       </div>
 
-      <div class="grid-2">
+      <!-- Alert Log & Proof Gallery -->
+      <div class="grid-equal">
         <div class="card">
-          <h2><span>Live Alert &amp; Activity Log</span><span style="font-size:0.76rem;color:var(--muted);">Auto-updated</span></h2>
+          <div class="card-header">
+            <div class="card-title">Live Alert &amp; Activity Log</div>
+            <span class="card-sub">Auto-synced</span>
+          </div>
           <div id="logList" class="log-list">
-            <div class="empty-msg">No session activity yet. Start a study session in the Student tab.</div>
+            <div class="empty-msg">No session activity yet. Start a study session in the Student Desk tab.</div>
           </div>
         </div>
 
         <div class="card">
-          <h2><span>Periodic Study Proof Gallery</span><span id="galleryIntervalLabel" style="font-size:0.76rem;color:var(--muted);">Every 15 sec (Demo)</span></h2>
+          <div class="card-header">
+            <div class="card-title">Periodic Study Proof Gallery</div>
+            <span id="galleryIntervalLabel" class="card-sub">Every 15 sec (Demo)</span>
+          </div>
           <div id="proofGrid" class="proof-grid">
-            <div class="empty-msg">Proof snapshots will appear here automatically while the study timer runs.</div>
+            <div class="empty-msg">Watermarked study proof snapshots will appear here automatically.</div>
           </div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Hidden canvases for on-device analysis & compressed proof capture -->
+  <!-- Hidden canvases for brightness check & compressed JPEG proofs -->
   <canvas id="analysisCanvas" width="64" height="48" style="display:none;"></canvas>
-  <canvas id="proofCanvas" width="320" height="240" style="display:none;"></canvas>
+  <canvas id="proofCanvas" width="360" height="270" style="display:none;"></canvas>
 
-  <script>
-    // Configuration (switches between Demo Mode and Real Mode)
+  <script type="module">
+    // ==================== STATE & CONFIG ====================
     let config = { proofIntervalSec: 15, awayThresholdSec: 5 };
+    let dailyGoalSec = 180;
+    let activeSubject = 'Physics';
+    const subjectTimes = { Physics: 0, Chemistry: 0, Maths: 0, Revision: 0 };
 
-    // App State
     let stream = null;
     let tickHandle = null;
+    let rafHandle = null;
     let isRunning = false;
     let isOnBreak = false;
-    let breakRemaining = 300; // 5 minutes
+    let breakRemaining = 300;
     let verifiedSec = 0;
     let totalTrackedSec = 0;
     let awayStreak = 0;
@@ -349,188 +632,328 @@
     let alertCount = 0;
     let proofCount = 0;
     let currentStatus = 'IDLE';
+    let currentBatchFilter = 'ALL';
 
-    // Vision baseline (calibrated when session starts)
+    // Focus chart history: array of { pct: 0-100, status: 'STUDYING'|'BREAK'|'AWAY' }
+    const focusHistory = [];
+
+    // AI Face Detection state
+    let faceDetector = null;
+    let aiMode = 'loading'; // 'mediapipe' | 'fallback'
+    let lastDetectTs = 0;
+    let latestFace = { present: false, confidence: 0, lookingAway: false, box: null, keypoints: [] };
     let baselineSkinRatio = 0;
-    let baselineFrame = null;
+    let prevGrayFrame = null;
+    let staticFrameStreak = 0;
 
+    // DOM refs
     const video = document.getElementById('video');
+    const hudCanvas = document.getElementById('hudCanvas');
+    const hudCtx = hudCanvas.getContext('2d');
     const aCanvas = document.getElementById('analysisCanvas');
     const aCtx = aCanvas.getContext('2d', { willReadFrequently: true });
     const pCanvas = document.getElementById('proofCanvas');
     const pCtx = pCanvas.getContext('2d');
+    const ringEl = document.getElementById('ringProgress');
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 90;
 
-    function switchTab(tab, btn) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById('studentView').classList.toggle('active', tab === 'student');
-      document.getElementById('mentorView').classList.toggle('active', tab === 'mentor');
-      if (tab === 'mentor') {
-        unreadAlerts = 0;
-        updateBadge();
+    // ==================== LOAD MEDIAPIPE AI ENGINE ====================
+    async function initMediaPipeAI() {
+      const chip = document.getElementById('aiEngineChip');
+      try {
+        const visionMod = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+        const fileset = await visionMod.FilesetResolver.forVisionTasks(
+          'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
+        );
+
+        const modelUrl = 'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite';
+        try {
+          faceDetector = await visionMod.FaceDetector.createFromOptions(fileset, {
+            baseOptions: { modelAssetPath: modelUrl, delegate: 'GPU' },
+            runningMode: 'VIDEO',
+            minDetectionConfidence: 0.48
+          });
+        } catch {
+          faceDetector = await visionMod.FaceDetector.createFromOptions(fileset, {
+            baseOptions: { modelAssetPath: modelUrl, delegate: 'CPU' },
+            runningMode: 'VIDEO',
+            minDetectionConfidence: 0.48
+          });
+        }
+
+        aiMode = 'mediapipe';
+        chip.textContent = 'AI Vision: MediaPipe Active';
+        chip.classList.remove('warn');
+      } catch (err) {
+        aiMode = 'fallback';
+        chip.textContent = 'AI Vision: Offline Sensor Mode';
+        chip.classList.add('warn');
       }
     }
+    initMediaPipeAI();
 
-    function updateMode() {
-      const mode = document.getElementById('modeSelect').value;
-      if (mode === 'demo') {
-        config = { proofIntervalSec: 15, awayThresholdSec: 5 };
-        document.getElementById('galleryIntervalLabel').textContent = 'Every 15 sec (Demo)';
-      } else {
-        config = { proofIntervalSec: 1800, awayThresholdSec: 120 };
-        document.getElementById('galleryIntervalLabel').textContent = 'Every 30 min (Real)';
-      }
-      secondsSinceLastProof = 0;
-    }
-
-    function formatTime(sec) {
+    // ==================== HELPERS ====================
+    const formatTime = (sec) => {
       const h = String(Math.floor(sec / 3600)).padStart(2, '0');
       const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
       const s = String(sec % 60).padStart(2, '0');
       return `${h}:${m}:${s}`;
-    }
+    };
 
-    function formatMMSS(sec) {
+    const formatMMSS = (sec) => {
       const m = String(Math.floor(sec / 60)).padStart(2, '0');
       const s = String(sec % 60).padStart(2, '0');
       return `${m}:${s}`;
-    }
+    };
 
-    function beepAlert() {
+    function playTone(freq = 860, dur = 0.22) {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'sine';
-        osc.frequency.value = 880;
+        osc.frequency.value = freq;
         gain.gain.value = 0.08;
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start();
-        osc.stop(ctx.currentTime + 0.22);
-      } catch (e) {}
+        osc.stop(ctx.currentTime + dur);
+      } catch {}
     }
 
-    async function startSession() {
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 }, audio: false });
-        video.srcObject = stream;
-        await video.play();
-      } catch (err) {
-        alert('Camera access is required. If you opened this directly as a file, run it on localhost (see setup steps) and allow webcam permission.');
+    // ==================== RENDER SUBJECT BARS ====================
+    function renderSubjectBars() {
+      const total = Math.max(1, verifiedSec);
+      const html = Object.entries(subjectTimes).map(([subj, secs]) => {
+        const pct = verifiedSec > 0 ? Math.round((secs / total) * 100) : 0;
+        return `
+          <div class="sbar-item">
+            <div class="sbar-head">
+              <span><strong>${subj}</strong> ${subj === activeSubject && isRunning ? '(Active)' : ''}</span>
+              <span>${formatTime(secs)} (${pct}%)</span>
+            </div>
+            <div class="sbar-track"><div class="sbar-fill" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('subjectBarsStudent').innerHTML = html;
+      document.getElementById('subjectBarsMentor').innerHTML = html;
+    }
+
+    // ==================== FOCUS RING ====================
+    function updateRing() {
+      const progress = Math.min(1, verifiedSec / dailyGoalSec);
+      const offset = RING_CIRCUMFERENCE * (1 - progress);
+      ringEl.style.strokeDashoffset = offset.toFixed(2);
+
+      if (currentStatus === 'AWAY') ringEl.style.stroke = 'var(--red)';
+      else if (currentStatus === 'BREAK') ringEl.style.stroke = 'var(--amber)';
+      else if (currentStatus === 'STUDYING') ringEl.style.stroke = 'var(--green)';
+      else ringEl.style.stroke = 'var(--cyan)';
+
+      const goalPct = Math.min(100, Math.round(progress * 100));
+      document.getElementById('activeSubjLabel').textContent = `${activeSubject} • ${goalPct}% of Goal`;
+    }
+
+    // ==================== FOCUS TIMELINE CHART ====================
+    function drawFocusChart() {
+      const canvas = document.getElementById('focusChart');
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const W = rect.width;
+      const H = rect.height;
+      const padL = 34, padR = 14, padT = 16, padB = 26;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      ctx.clearRect(0, 0, W, H);
+
+      // Grid lines
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+      ctx.fillStyle = '#64748b';
+      ctx.font = '10px Segoe UI, sans-serif';
+      [0, 50, 100].forEach(val => {
+        const y = padT + plotH - (val / 100) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(W - padR, y);
+        ctx.stroke();
+        ctx.fillText(`${val}%`, 4, y + 3);
+      });
+
+      if (focusHistory.length === 0) {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '12px Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Start a study session to plot live focus analytics', W / 2, H / 2);
         return;
       }
 
-      document.getElementById('camPlaceholder').style.display = 'none';
-      document.getElementById('camStateText').textContent = 'Camera Active (Local Only)';
-      document.getElementById('startBtn').disabled = true;
-      document.getElementById('breakBtn').disabled = false;
-      document.getElementById('proofBtn').disabled = false;
-      document.getElementById('stopBtn').disabled = false;
+      const data = focusHistory.slice(-60);
+      const barW = Math.max(3, plotW / Math.max(data.length, 20));
 
-      isRunning = true;
-      isOnBreak = false;
-      awayStreak = 0;
-      secondsSinceLastProof = 0;
-      alertSentForCurrentAbsence = false;
+      // State status strip at bottom
+      data.forEach((pt, i) => {
+        const x = padL + (i / Math.max(1, data.length - 1)) * (plotW - barW);
+        ctx.fillStyle = pt.status === 'STUDYING'
+          ? 'rgba(16, 185, 129, 0.45)'
+          : pt.status === 'BREAK'
+            ? 'rgba(245, 158, 11, 0.5)'
+            : 'rgba(244, 63, 94, 0.6)';
+        ctx.fillRect(x, padT + plotH + 5, Math.max(2, barW - 1), 10);
+      });
 
-      // Wait briefly for auto-exposure, then calibrate seated presence
-      setTimeout(() => {
-        const sample = analyzeFrame();
-        baselineSkinRatio = sample.skinRatio;
-        baselineFrame = sample.grayCenter;
-        setStatus('STUDYING', 'Desk calibrated — student present');
-        addLog('Study session started and desk calibrated.', 'info');
-      }, 700);
+      // Area fill under focus % curve
+      const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+      grad.addColorStop(0, 'rgba(34, 211, 238, 0.32)');
+      grad.addColorStop(1, 'rgba(34, 211, 238, 0.0)');
 
-      tickHandle = setInterval(onTick, 1000);
-    }
+      ctx.beginPath();
+      data.forEach((pt, i) => {
+        const x = padL + (data.length === 1 ? plotW / 2 : (i / (data.length - 1)) * plotW);
+        const y = padT + plotH - (pt.pct / 100) * plotH;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
 
-    function stopSession() {
-      isRunning = false;
-      isOnBreak = false;
-      clearInterval(tickHandle);
-      if (stream) {
-        stream.getTracks().forEach(t => t.stop());
-        stream = null;
+      // Fill area
+      if (data.length > 1) {
+        ctx.lineTo(padL + plotW, padT + plotH);
+        ctx.lineTo(padL, padT + plotH);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
       }
-      video.srcObject = null;
-      document.getElementById('camPlaceholder').style.display = 'flex';
-      document.getElementById('camStateText').textContent = 'Camera Off';
-      document.getElementById('startBtn').disabled = false;
-      document.getElementById('breakBtn').disabled = true;
-      document.getElementById('breakBtn').textContent = 'Take 5-Min Break';
-      document.getElementById('proofBtn').disabled = true;
-      document.getElementById('stopBtn').disabled = true;
-      document.getElementById('studentAlertBox').classList.remove('show');
-      document.getElementById('nextProofPill').textContent = 'Next proof: --';
-      setStatus('IDLE', 'Session ended');
-      addLog(`Study session ended. Verified study time: ${formatTime(verifiedSec)}.`, 'info');
     }
 
-    function toggleBreak() {
+    // ==================== CONTINUOUS AI VISUAL LOOP ====================
+    function aiVisualLoop() {
       if (!isRunning) return;
-      isOnBreak = !isOnBreak;
-      const btn = document.getElementById('breakBtn');
-      if (isOnBreak) {
-        btn.textContent = 'Resume Studying';
-        awayStreak = 0;
-        alertSentForCurrentAbsence = false;
-        document.getElementById('studentAlertBox').classList.remove('show');
-        setStatus('BREAK', 'Official break active — alerts paused');
-        addLog('Student started a scheduled break.', 'warn');
-      } else {
-        btn.textContent = 'Take 5-Min Break';
-        setStatus('STUDYING', 'Break ended — monitoring resumed');
-        addLog('Student resumed studying.', 'info');
+
+      if (video.readyState >= 2 && video.videoWidth > 0) {
+        if (hudCanvas.width !== video.videoWidth || hudCanvas.height !== video.videoHeight) {
+          hudCanvas.width = video.videoWidth;
+          hudCanvas.height = video.videoHeight;
+        }
+        hudCtx.clearRect(0, 0, hudCanvas.width, hudCanvas.height);
+
+        if (aiMode === 'mediapipe' && faceDetector && !isOnBreak) {
+          const nowMs = Math.max(lastDetectTs + 1, Math.round(performance.now()));
+          lastDetectTs = nowMs;
+          try {
+            const result = faceDetector.detectForVideo(video, nowMs);
+            if (result.detections && result.detections.length > 0) {
+              const det = result.detections[0];
+              const box = det.boundingBox;
+              const conf = det.categories?.[0]?.score ?? 0.8;
+              const kps = det.keypoints || [];
+
+              // Subtle side-gaze check using eyes (0,1) and nose (2)
+              let lookingAway = false;
+              if (kps.length >= 3) {
+                const eyeSpan = Math.abs(kps[0].x - kps[1].x);
+                const eyeMidX = (kps[0].x + kps[1].x) / 2;
+                const noseShift = Math.abs(kps[2].x - eyeMidX);
+                if (eyeSpan > 0.02 && noseShift / eyeSpan > 0.58) {
+                  lookingAway = true;
+                }
+              }
+
+              latestFace = { present: true, confidence: conf, lookingAway, box, keypoints: kps };
+              drawFuturisticFaceHUD(box, kps, lookingAway);
+            } else {
+              latestFace = { present: false, confidence: 0, lookingAway: false, box: null, keypoints: [] };
+            }
+          } catch {}
+        }
       }
+
+      rafHandle = requestAnimationFrame(aiVisualLoop);
     }
 
-    // Lightweight on-device frame analysis (Brightness + Center Presence)
-    function analyzeFrame() {
+    function drawFuturisticFaceHUD(box, keypoints, lookingAway) {
+      const { originX: x, originY: y, width: w, height: h } = box;
+      const color = lookingAway ? '#f59e0b' : '#10b981';
+      const corner = Math.min(w, h) * 0.22;
+
+      hudCtx.strokeStyle = color;
+      hudCtx.lineWidth = 3;
+      hudCtx.shadowColor = color;
+      hudCtx.shadowBlur = 10;
+
+      // 4 futuristic corner brackets
+      hudCtx.beginPath();
+      // Top-left
+      hudCtx.moveTo(x, y + corner); hudCtx.lineTo(x, y); hudCtx.lineTo(x + corner, y);
+      // Top-right
+      hudCtx.moveTo(x + w - corner, y); hudCtx.lineTo(x + w, y); hudCtx.lineTo(x + w, y + corner);
+      // Bottom-right
+      hudCtx.moveTo(x + w, y + h - corner); hudCtx.lineTo(x + w, y + h); hudCtx.lineTo(x + w - corner, y + h);
+      // Bottom-left
+      hudCtx.moveTo(x + corner, y + h); hudCtx.lineTo(x, y + h); hudCtx.lineTo(x, y + h - corner);
+      hudCtx.stroke();
+
+      // Subtle facial keypoints
+      hudCtx.fillStyle = '#22d3ee';
+      hudCtx.shadowBlur = 6;
+      keypoints.slice(0, 4).forEach(kp => {
+        hudCtx.beginPath();
+        hudCtx.arc(kp.x * hudCanvas.width, kp.y * hudCanvas.height, 3, 0, Math.PI * 2);
+        hudCtx.fill();
+      });
+      hudCtx.shadowBlur = 0;
+    }
+
+    // ==================== LIGHTWEIGHT FRAME ANALYSIS (DARKNESS + SPOOF + FALLBACK) ====================
+    function analyzeFramePixels() {
       aCtx.drawImage(video, 0, 0, 64, 48);
       const data = aCtx.getImageData(0, 0, 64, 48).data;
 
       let totalLuma = 0;
-      let centerPixels = 0;
       let skinPixels = 0;
-      const grayCenter = [];
+      let centerPixels = 0;
+      let frameDiff = 0;
+      const gray = new Float32Array(64 * 48);
 
-      for (let y = 0; y < 48; y++) {
-        for (let x = 0; x < 64; x++) {
-          const idx = (y * 64 + x) * 4;
-          const r = data[idx], g = data[idx + 1], b = data[idx + 2];
-          const luma = 0.299 * r + 0.587 * g + 0.114 * b;
-          totalLuma += luma;
+      for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+        const r = data[i], g = data[i + 1], b = data[i + 2];
+        const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+        totalLuma += luma;
+        gray[p] = luma;
 
-          // Center-upper zone where a seated student's head & torso appear
-          if (x >= 12 && x <= 52 && y >= 4 && y <= 44) {
-            centerPixels++;
-            grayCenter.push(luma);
-            // YCbCr skin-tone check (works reliably across lighting & skin tones)
-            const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
-            const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
-            if (cb >= 77 && cb <= 127 && cr >= 133 && cr <= 173 && luma > 35) {
-              skinPixels++;
-            }
-          }
+        if (prevGrayFrame) frameDiff += Math.abs(luma - prevGrayFrame[p]);
+
+        const x = p % 64;
+        const y = Math.floor(p / 64);
+        if (x >= 12 && x <= 52 && y >= 4 && y <= 44) {
+          centerPixels++;
+          const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+          const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+          if (cb >= 77 && cb <= 127 && cr >= 133 && cr <= 173 && luma > 35) skinPixels++;
         }
       }
 
-      const avgBrightness = totalLuma / (64 * 48);
-      const skinRatio = skinPixels / centerPixels;
+      const avgDiff = prevGrayFrame ? frameDiff / (64 * 48) : 5;
+      prevGrayFrame = gray;
 
-      let diffFromBaseline = 0;
-      if (baselineFrame) {
-        for (let i = 0; i < grayCenter.length; i++) {
-          diffFromBaseline += Math.abs(grayCenter[i] - baselineFrame[i]);
-        }
-        diffFromBaseline /= grayCenter.length;
-      }
-
-      return { avgBrightness, skinRatio, diffFromBaseline, grayCenter };
+      return {
+        avgBrightness: totalLuma / (64 * 48),
+        skinRatio: skinPixels / centerPixels,
+        motionDiff: avgDiff
+      };
     }
 
+    // ==================== 1-SECOND MONITORING TICK ====================
     function onTick() {
       if (!isRunning) return;
 
@@ -538,6 +961,9 @@
         if (breakRemaining > 0) {
           breakRemaining--;
           document.getElementById('breakTimeVal').textContent = formatMMSS(breakRemaining);
+          const pct = totalTrackedSec > 0 ? Math.round((verifiedSec / totalTrackedSec) * 100) : 100;
+          focusHistory.push({ pct, status: 'BREAK' });
+          drawFocusChart();
         } else {
           toggleBreak();
         }
@@ -545,21 +971,38 @@
       }
 
       totalTrackedSec++;
-      const res = analyzeFrame();
-
-      // Determine presence: check covered/dark camera first, then seated absence
+      const px = analyzeFramePixels();
       let issueReason = null;
-      if (res.avgBrightness < 24) {
-        issueReason = 'Camera lens blocked or room too dark';
-      } else if (baselineSkinRatio > 0.03 && res.skinRatio < baselineSkinRatio * 0.32) {
-        issueReason = 'Student left the study desk';
-      } else if (baselineSkinRatio <= 0.03 && res.diffFromBaseline > 42 && res.skinRatio < 0.015) {
-        issueReason = 'No person detected in front of camera';
+
+      // 1. Blocked / Dark Lens Check
+      if (px.avgBrightness < 22) {
+        issueReason = 'Camera lens blocked or pitch dark';
+        staticFrameStreak = 0;
+      } else if (aiMode === 'mediapipe' && faceDetector) {
+        // 2. Real MediaPipe Face Check
+        if (!latestFace.present) {
+          issueReason = 'No face detected in front of desk';
+          staticFrameStreak = 0;
+        } else {
+          // 3. Frozen / Static Photo Anti-Spoof Check
+          if (px.motionDiff < 0.35) staticFrameStreak++;
+          else staticFrameStreak = 0;
+
+          if (staticFrameStreak >= 18) {
+            issueReason = 'Static frozen frame detected (possible photo spoof)';
+          }
+        }
+      } else {
+        // Fallback Mode if MediaPipe CDN blocked
+        if (baselineSkinRatio > 0.03 && px.skinRatio < baselineSkinRatio * 0.32) {
+          issueReason = 'Student left the study desk';
+        }
       }
 
       if (issueReason) {
         awayStreak++;
-        document.getElementById('awayCounterText').textContent = `Away timer: ${awayStreak}s / ${config.awayThresholdSec}s`;
+        document.getElementById('awayCounterText').textContent = `Away: ${awayStreak}s / ${config.awayThresholdSec}s`;
+        document.getElementById('faceConfLabel').textContent = 'AI Confidence: 0%';
         setStatus('AWAY', `Warning: ${issueReason}`);
 
         if (awayStreak >= config.awayThresholdSec && !alertSentForCurrentAbsence) {
@@ -567,16 +1010,21 @@
           triggerMentorAlert(issueReason);
         }
       } else {
-        if (awayStreak > 0) {
-          document.getElementById('studentAlertBox').classList.remove('show');
-        }
+        if (awayStreak > 0) document.getElementById('studentAlertBox').classList.remove('show');
         awayStreak = 0;
         alertSentForCurrentAbsence = false;
         verifiedSec++;
+        subjectTimes[activeSubject]++;
         secondsSinceLastProof++;
 
-        document.getElementById('awayCounterText').textContent = 'Away timer: 0s';
-        setStatus('STUDYING', 'Student present — timer running');
+        const confPct = aiMode === 'mediapipe' ? Math.round(latestFace.confidence * 100) : 92;
+        document.getElementById('faceConfLabel').textContent = `AI Confidence: ${confPct}%`;
+        document.getElementById('awayCounterText').textContent = 'Away: 0s';
+
+        const statusNote = latestFace.lookingAway
+          ? 'Face detected — looking sideways (stay focused)'
+          : `AI Verified • Studying ${activeSubject}`;
+        setStatus('STUDYING', statusNote);
 
         const remainingProof = Math.max(0, config.proofIntervalSec - secondsSinceLastProof);
         document.getElementById('nextProofPill').textContent = `Next proof: ${formatMMSS(remainingProof)}`;
@@ -587,54 +1035,146 @@
         }
       }
 
-      // Update Timers & Focus Score
+      // Sync UI metrics
       const formatted = formatTime(verifiedSec);
+      const focusPct = totalTrackedSec > 0 ? Math.round((verifiedSec / totalTrackedSec) * 100) : 100;
+
       document.getElementById('timerDisplay').textContent = formatted;
       document.getElementById('mentorStudyTime').textContent = formatted;
       document.getElementById('tileStudyTime').textContent = formatted;
-
-      const focusPct = totalTrackedSec > 0 ? Math.round((verifiedSec / totalTrackedSec) * 100) : 100;
+      document.getElementById('tileSubj').textContent = activeSubject;
       document.getElementById('focusScoreVal').textContent = `${focusPct}%`;
+      document.getElementById('mentorFocusScore').textContent = `${focusPct}%`;
+
+      focusHistory.push({ pct: focusPct, status: currentStatus });
+      updateRing();
+      renderSubjectBars();
+      drawFocusChart();
+    }
+
+    // ==================== SESSION CONTROLS ====================
+    async function startSession() {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 }, audio: false });
+        video.srcObject = stream;
+        await video.play();
+      } catch {
+        alert('Camera permission required hai. Chrome mein camera Allow karein.');
+        return;
+      }
+
+      document.getElementById('camPlaceholder').style.display = 'none';
+      document.getElementById('camStateText').textContent = 'LIVE LOCAL AI';
+      document.getElementById('camStateText').className = 'pill green';
+      document.getElementById('startBtn').disabled = true;
+      document.getElementById('breakBtn').disabled = false;
+      document.getElementById('proofBtn').disabled = false;
+      document.getElementById('stopBtn').disabled = false;
+
+      isRunning = true;
+      isOnBreak = false;
+      awayStreak = 0;
+      staticFrameStreak = 0;
+      secondsSinceLastProof = 0;
+      alertSentForCurrentAbsence = false;
+
+      setTimeout(() => {
+        const sample = analyzeFramePixels();
+        baselineSkinRatio = sample.skinRatio;
+      }, 650);
+
+      setStatus('STUDYING', `AI Monitoring active (${activeSubject})`);
+      addLog(`Study session started — Subject: ${activeSubject} (${aiMode === 'mediapipe' ? 'MediaPipe AI' : 'Sensor Mode'}).`, 'info');
+      aiVisualLoop();
+      tickHandle = setInterval(onTick, 1000);
+    }
+
+    function stopSession() {
+      isRunning = false;
+      isOnBreak = false;
+      clearInterval(tickHandle);
+      cancelAnimationFrame(rafHandle);
+      hudCtx.clearRect(0, 0, hudCanvas.width, hudCanvas.height);
+
+      if (stream) {
+        stream.getTracks().forEach(t => t.stop());
+        stream = null;
+      }
+      video.srcObject = null;
+      document.getElementById('camPlaceholder').style.display = 'flex';
+      document.getElementById('camStateText').textContent = 'CAMERA OFF';
+      document.getElementById('camStateText').className = 'pill';
+      document.getElementById('startBtn').disabled = false;
+      document.getElementById('breakBtn').disabled = true;
+      document.getElementById('breakBtn').textContent = 'Take 5-Min Break';
+      document.getElementById('proofBtn').disabled = true;
+      document.getElementById('stopBtn').disabled = true;
+      document.getElementById('studentAlertBox').classList.remove('show');
+      document.getElementById('nextProofPill').textContent = 'Next proof: --';
+      document.getElementById('faceConfLabel').textContent = 'AI Confidence: --';
+
+      setStatus('IDLE', 'Session ended');
+      updateRing();
+      addLog(`Session ended. Verified self-study: ${formatTime(verifiedSec)}.`, 'info');
+    }
+
+    function toggleBreak() {
+      if (!isRunning) return;
+      isOnBreak = !isOnBreak;
+      const btn = document.getElementById('breakBtn');
+      if (isOnBreak) {
+        btn.textContent = 'Resume Studying';
+        awayStreak = 0;
+        alertSentForCurrentAbsence = false;
+        hudCtx.clearRect(0, 0, hudCanvas.width, hudCanvas.height);
+        document.getElementById('studentAlertBox').classList.remove('show');
+        setStatus('BREAK', 'Scheduled break — alerts paused');
+        addLog('Student started a 5-min break.', 'warn');
+      } else {
+        btn.textContent = 'Take 5-Min Break';
+        setStatus('STUDYING', `Break ended — resumed ${activeSubject}`);
+        addLog(`Student resumed studying (${activeSubject}).`, 'info');
+      }
+      updateRing();
     }
 
     function triggerMentorAlert(reason) {
       alertCount++;
       unreadAlerts++;
-      beepAlert();
+      playTone(880, 0.25);
 
       document.getElementById('alertCountVal').textContent = alertCount;
-      document.getElementById('mentorAlertTotal').textContent = alertCount;
+      document.getElementById('mentorAlertProofVal').textContent = `${alertCount} / ${proofCount}`;
       updateBadge();
 
       const box = document.getElementById('studentAlertBox');
-      box.textContent = `ALERT SENT TO MENTOR / PARENT: ${reason} (${config.awayThresholdSec}s threshold exceeded). Study timer paused.`;
+      box.textContent = `ALERT SENT TO MENTOR / PARENT: ${reason} (${config.awayThresholdSec}s exceeded). Study timer paused.`;
       box.classList.add('show');
 
-      addLog(`ALERT: ${reason} — study timer paused automatically.`, 'danger');
+      addLog(`ALERT: ${reason} — Timer auto-paused.`, 'danger');
     }
 
     function captureProof(tag) {
       if (!isRunning || video.readyState < 2) return;
 
-      // Draw compressed snapshot with timestamp watermark
       pCtx.save();
       pCtx.scale(-1, 1);
-      pCtx.drawImage(video, -320, 0, 320, 240);
+      pCtx.drawImage(video, -360, 0, 360, 270);
       pCtx.restore();
 
       const now = new Date().toLocaleTimeString('en-IN', { hour12: true });
-      pCtx.fillStyle = 'rgba(7, 11, 20, 0.78)';
-      pCtx.fillRect(0, 212, 320, 28);
-      pCtx.fillStyle = '#10b981';
-      pCtx.font = 'bold 12px sans-serif';
-      pCtx.fillText(`CRYPTON VERIFIED • ${now}`, 10, 230);
+      pCtx.fillStyle = 'rgba(4, 7, 17, 0.82)';
+      pCtx.fillRect(0, 238, 360, 32);
+      pCtx.fillStyle = '#22d3ee';
+      pCtx.font = 'bold 12px Segoe UI, sans-serif';
+      pCtx.fillText(`CRYPTON AI • ${activeSubject.toUpperCase()} • ${now}`, 10, 258);
 
       const dataUrl = pCanvas.toDataURL('image/jpeg', 0.65);
       const sizeKB = Math.round((dataUrl.length * 3) / 4 / 1024);
 
       proofCount++;
       document.getElementById('proofCountVal').textContent = proofCount;
-      document.getElementById('mentorProofTotal').textContent = proofCount;
+      document.getElementById('mentorAlertProofVal').textContent = `${alertCount} / ${proofCount}`;
 
       const grid = document.getElementById('proofGrid');
       if (proofCount === 1) grid.innerHTML = '';
@@ -643,11 +1183,11 @@
       card.className = 'proof-card';
       card.innerHTML = `
         <img src="${dataUrl}" alt="Study proof snapshot" />
-        <div class="proof-meta"><span>${tag} • ${now}</span><span>${sizeKB} KB</span></div>
+        <div class="proof-meta"><span>${tag} • ${activeSubject}</span><span>${sizeKB} KB</span></div>
       `;
       grid.prepend(card);
 
-      addLog(`${tag} snapshot captured (${sizeKB} KB) and uploaded to Mentor Dashboard.`, 'info');
+      addLog(`${tag} proof captured (${activeSubject}, ${sizeKB} KB) for Mentor Dashboard.`, 'info');
     }
 
     function setStatus(status, detail) {
@@ -656,10 +1196,12 @@
       const pill = document.getElementById('livePill');
       const mentorStatus = document.getElementById('mentorLiveStatus');
       const tilePill = document.getElementById('tileStatusPill');
+      const liveTile = document.getElementById('liveUserTile');
 
       wrap.className = 'cam-wrap';
       pill.className = 'pill';
       tilePill.className = 'pill';
+      liveTile.dataset.status = status;
 
       if (status === 'STUDYING') {
         wrap.classList.add('status-studying');
@@ -684,6 +1226,7 @@
       tilePill.textContent = status;
       mentorStatus.textContent = status;
       document.getElementById('visionDetail').textContent = detail;
+      applyBatchFilter(currentBatchFilter);
     }
 
     function addLog(message, type) {
@@ -701,6 +1244,137 @@
       badge.textContent = unreadAlerts;
       badge.classList.toggle('show', unreadAlerts > 0);
     }
+
+    // ==================== WHATSAPP STUDY REPORT ====================
+    function buildReportText() {
+      const today = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      const focusPct = totalTrackedSec > 0 ? Math.round((verifiedSec / totalTrackedSec) * 100) : 100;
+      const subjectsLine = Object.entries(subjectTimes)
+        .filter(([, s]) => s > 0)
+        .map(([k, s]) => `• ${k}: ${formatTime(s)}`)
+        .join('\n') || `• ${activeSubject}: 00:00:00`;
+
+      return [
+        `*CRYPTON — Verified Self-Study Report*`,
+        `Date: ${today}`,
+        `Student: Priyanshu (JEE Batch A)`,
+        `Verified Study Time: *${formatTime(verifiedSec)}*`,
+        `Focus Score: *${focusPct}%*`,
+        `Proofs Captured: ${proofCount} | Alerts: ${alertCount}`,
+        ``,
+        `*Subject Breakdown:*`,
+        subjectsLine,
+        ``,
+        `Verified via Crypton On-Device AI Monitor`
+      ].join('\n');
+    }
+
+    function shareWhatsApp() {
+      const text = encodeURIComponent(buildReportText());
+      window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener');
+    }
+
+    async function copyReport(btn) {
+      try {
+        await navigator.clipboard.writeText(buildReportText());
+        const old = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = old; }, 1600);
+      } catch {
+        alert(buildReportText());
+      }
+    }
+
+    // ==================== BATCH FILTER & MENTOR PING ====================
+    function applyBatchFilter(filter) {
+      currentBatchFilter = filter;
+      document.querySelectorAll('#batchGrid .student-tile').forEach(tile => {
+        const match = filter === 'ALL' || tile.dataset.status === filter;
+        tile.classList.toggle('hidden', !match);
+      });
+    }
+
+    // ==================== EVENT LISTENERS ====================
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('studentView').classList.toggle('active', tab === 'student');
+        document.getElementById('mentorView').classList.toggle('active', tab === 'mentor');
+        if (tab === 'mentor') {
+          unreadAlerts = 0;
+          updateBadge();
+          requestAnimationFrame(drawFocusChart);
+        }
+      });
+    });
+
+    document.getElementById('modeSelect').addEventListener('change', (e) => {
+      if (e.target.value === 'demo') {
+        config = { proofIntervalSec: 15, awayThresholdSec: 5 };
+        document.getElementById('galleryIntervalLabel').textContent = 'Every 15 sec (Demo)';
+      } else {
+        config = { proofIntervalSec: 1800, awayThresholdSec: 120 };
+        document.getElementById('galleryIntervalLabel').textContent = 'Every 30 min (Real)';
+      }
+      secondsSinceLastProof = 0;
+    });
+
+    document.getElementById('goalSelect').addEventListener('change', (e) => {
+      dailyGoalSec = Number(e.target.value);
+      updateRing();
+    });
+
+    document.querySelectorAll('.subj-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.subj-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeSubject = btn.dataset.subj;
+        document.getElementById('tileSubj').textContent = activeSubject;
+        updateRing();
+        renderSubjectBars();
+        if (isRunning) addLog(`Switched study subject to ${activeSubject}.`, 'info');
+      });
+    });
+
+    document.querySelectorAll('#batchFilters .filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#batchFilters .filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        applyBatchFilter(btn.dataset.filter);
+      });
+    });
+
+    document.getElementById('sendWarningBtn').addEventListener('click', () => {
+      const msg = prompt('Student ki screen par bhejne ke liye warning message likhein:', 'Mentor Alert: Stay focused on your desk, study timer is being monitored!');
+      if (!msg) return;
+      playTone(620, 0.25);
+      document.getElementById('mentorPingText').textContent = `MENTOR MESSAGE: ${msg}`;
+      document.getElementById('mentorPingToast').classList.add('show');
+      addLog(`Mentor sent live warning to Student: "${msg}"`, 'warn');
+      alert('Warning sent! Student Desk tab mein live popup aa gaya hai.');
+    });
+
+    document.getElementById('dismissPingBtn').addEventListener('click', () => {
+      document.getElementById('mentorPingToast').classList.remove('show');
+    });
+
+    document.getElementById('startBtn').addEventListener('click', startSession);
+    document.getElementById('breakBtn').addEventListener('click', toggleBreak);
+    document.getElementById('proofBtn').addEventListener('click', () => captureProof('Manual'));
+    document.getElementById('stopBtn').addEventListener('click', stopSession);
+
+    document.getElementById('waShareStudentBtn').addEventListener('click', shareWhatsApp);
+    document.getElementById('waShareMentorBtn').addEventListener('click', shareWhatsApp);
+    document.getElementById('copyReportStudentBtn').addEventListener('click', (e) => copyReport(e.target));
+    document.getElementById('copyReportMentorBtn').addEventListener('click', (e) => copyReport(e.target));
+
+    window.addEventListener('resize', drawFocusChart);
+
+    // Initial render
+    renderSubjectBars();
+    updateRing();
   </script>
 </body>
 </html>
