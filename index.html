@@ -224,7 +224,7 @@
       gap: 8px; font-size: 0.76rem; color: var(--ink-2); flex-wrap: wrap;
     }
 
-    /* Segmented Controls (Timer Modes & Subjects) */
+    /* Segmented Controls */
     .seg-3 {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
       background: var(--bg); padding: 4px; border-radius: 10px; border: 1px solid var(--border);
@@ -268,7 +268,7 @@
     .progress-fill.red { background: var(--red); }
     .timer-sub-row { display: flex; justify-content: space-between; font-size: 0.73rem; color: var(--muted); gap: 8px; }
 
-    /* Strict Mode & Preset Strip */
+    /* Strict Mode Switch */
     .option-strip {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       padding: 10px 12px; background: var(--subtle); border: 1px solid var(--border);
@@ -277,9 +277,7 @@
     .toggle-label { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
     .toggle-label small { display: block; font-size: 0.7rem; color: var(--muted); font-weight: 500; }
 
-    .switch {
-      position: relative; width: 40px; height: 22px; flex-shrink: 0;
-    }
+    .switch { position: relative; width: 40px; height: 22px; flex-shrink: 0; }
     .switch input { opacity: 0; width: 0; height: 0; }
     .slider {
       position: absolute; inset: 0; background: #d1d5db; border-radius: 99px; transition: 0.2s; cursor: pointer;
@@ -388,9 +386,7 @@
 
     .stamp-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     @media (min-width: 640px) { .stamp-grid { grid-template-columns: repeat(3, 1fr); } }
-    .stamp-card {
-      border: 1px solid var(--border); border-radius: 11px; overflow: hidden; background: var(--subtle);
-    }
+    .stamp-card { border: 1px solid var(--border); border-radius: 11px; overflow: hidden; background: var(--subtle); }
     .stamp-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
     .stamp-info { padding: 8px; font-size: 0.72rem; }
     .stamp-info strong { display: block; color: var(--ink); font-size: 0.76rem; }
@@ -413,8 +409,13 @@
 
     /* Mentor Chart & Logs */
     .chart-box {
-      width: 100%; height: 185px; background: var(--subtle);
-      border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+      position: relative;
+      width: 100%;
+      height: 195px;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
     }
     #focusChart { width: 100%; height: 100%; display: block; }
     .chart-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.72rem; color: var(--muted); margin-top: 8px; }
@@ -492,7 +493,6 @@
 </head>
 <body>
 
-  <!-- Top Navigation -->
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
@@ -527,7 +527,6 @@
     <!-- ==================== TAB 1: FOCUS DESK ==================== -->
     <section id="focusView" class="view active">
       <div class="grid-main">
-        <!-- Left Column: Camera + YouTube Study Mode -->
         <div style="display:flex;flex-direction:column;gap:14px;">
           <div class="card">
             <div class="card-head">
@@ -566,7 +565,6 @@
             </div>
           </div>
 
-          <!-- Distraction-Free YouTube Study Mode -->
           <div class="card">
             <div class="card-head">
               <div>
@@ -596,7 +594,6 @@
           </div>
         </div>
 
-        <!-- Right Column: Timer Modes, Strict Mode, Sounds & Stats -->
         <div class="card">
           <div class="card-head">
             <div>
@@ -611,14 +608,12 @@
             </select>
           </div>
 
-          <!-- Stopwatch / Countdown / Pomodoro -->
           <div class="seg-3" id="timerModeSeg">
             <button class="seg-btn active" data-tmode="stopwatch">Stopwatch</button>
             <button class="seg-btn" data-tmode="timer">Countdown</button>
             <button class="seg-btn" data-tmode="pomodoro">Pomodoro</button>
           </div>
 
-          <!-- Subject Selector -->
           <div class="subject-row" id="subjectRow">
             <button class="subj-btn active" data-subj="Physics">Physics</button>
             <button class="subj-btn" data-subj="Chemistry">Chemistry</button>
@@ -626,7 +621,6 @@
             <button class="subj-btn" data-subj="Revision">Revision</button>
           </div>
 
-          <!-- Main Timer Box -->
           <div class="timer-box">
             <div class="timer-top">
               <div id="timerDisplay" class="timer-display">00:00:00</div>
@@ -641,7 +635,6 @@
             </div>
           </div>
 
-          <!-- Strict Mode Switch -->
           <div class="option-strip">
             <label class="toggle-label" for="strictModeToggle">
               <span>
@@ -662,7 +655,6 @@
             <button id="stopBtn" class="btn btn-danger" disabled>End Session</button>
           </div>
 
-          <!-- Strict Mode Emergency Unlock (for Demo / Parent PIN) -->
           <div id="pinUnlockBox" class="pin-unlock-box">
             <span>Strict Mode locked. Parent PIN (demo: <strong>1234</strong>):</span>
             <div style="display:flex;gap:6px;">
@@ -671,7 +663,6 @@
             </div>
           </div>
 
-          <!-- Metrics -->
           <div class="kpi-grid-4">
             <div class="kpi-box">
               <div class="kpi-label">Focus</div>
@@ -691,7 +682,6 @@
             </div>
           </div>
 
-          <!-- Offline Focus Sounds -->
           <div class="sound-box">
             <div class="sound-head">
               <span>Focus Sounds (Offline)</span>
@@ -742,7 +732,6 @@
       </div>
 
       <div class="grid-main">
-        <!-- Focus Group Leaderboard -->
         <div class="card">
           <div class="card-head">
             <div>
@@ -760,7 +749,6 @@
           </div>
         </div>
 
-        <!-- Study Stamp Book -->
         <div class="card">
           <div class="card-head">
             <div>
@@ -877,10 +865,11 @@
           <div class="card-head">
             <div>
               <div class="card-title">Live Focus Timeline</div>
-              <div class="card-sub">Focus curve &amp; presence state history</div>
+              <div class="card-sub">Focus curve &amp; presence state history (updates every sec)</div>
             </div>
+            <span id="chartLiveBadge" class="tag">Waiting for session</span>
           </div>
-          <div class="chart-box"><canvas id="focusChart"></canvas></div>
+          <div id="chartBox" class="chart-box"><canvas id="focusChart"></canvas></div>
           <div class="chart-legend">
             <span><i class="legend-dot" style="background:var(--blue);"></i>Focus %</span>
             <span><i class="legend-dot" style="background:var(--green);"></i>Studying</span>
@@ -909,7 +898,6 @@
         </div>
       </div>
 
-      <!-- Batch Grid -->
       <div class="card section-gap">
         <div class="card-head">
           <div>
@@ -948,7 +936,6 @@
         </div>
       </div>
 
-      <!-- Logs & Proofs -->
       <div class="grid-equal">
         <div class="card">
           <div class="card-head">
@@ -973,7 +960,6 @@
     </section>
   </main>
 
-  <!-- Native-feel Mobile Bottom Nav (4 Tabs) -->
   <nav class="mobile-nav" aria-label="Bottom navigation">
     <button class="mnav-btn active" data-tab="focus">Focus</button>
     <button class="mnav-btn" data-tab="groups">Groups</button>
@@ -991,11 +977,11 @@
   <script type="module">
     // ==================== STATE ====================
     let config = { proofIntervalSec: 15, awayThresholdSec: 5 };
-    let timerMode = 'stopwatch'; // 'stopwatch' | 'timer' | 'pomodoro'
+    let timerMode = 'stopwatch';
     let targetDurationSec = 60;
     let countdownRemaining = 60;
     let pomoBreakSec = 20;
-    let pomoPhase = 'focus'; // 'focus' | 'break'
+    let pomoPhase = 'focus';
     let pomoRoundsCompleted = 0;
 
     let strictMode = false;
@@ -1024,7 +1010,6 @@
 
     const focusHistory = [];
 
-    // Vision state
     let faceDetector = null;
     let visionMode = 'loading';
     let lastDetectTs = 0;
@@ -1033,14 +1018,12 @@
     let prevGrayFrame = null;
     let staticFrameStreak = 0;
 
-    // Group peers (base seconds for demo leaderboard)
     const groupPeers = [
       { name: 'Aarav Sharma', subject: 'Physics', baseSec: 7820, status: 'STUDYING' },
       { name: 'Diya Verma', subject: 'Chemistry', baseSec: 6310, status: 'BREAK' },
       { name: 'Kabir Mehta', subject: 'Maths', baseSec: 3120, status: 'STUDYING' }
     ];
 
-    // DOM refs
     const video = document.getElementById('video');
     const hudCanvas = document.getElementById('hudCanvas');
     const hudCtx = hudCanvas.getContext('2d');
@@ -1049,7 +1032,7 @@
     const pCanvas = document.getElementById('proofCanvas');
     const pCtx = pCanvas.getContext('2d');
 
-    // ==================== LOCAL STORAGE: STREAKS, STAMPS, SCHEDULE ====================
+    // ==================== LOCAL STORAGE ====================
     function loadStreak() {
       const today = new Date().toISOString().slice(0, 10);
       const saved = JSON.parse(localStorage.getItem('crypton_streak') || 'null');
@@ -1079,7 +1062,6 @@
       }
     }
 
-    // Study Stamps
     let stamps = JSON.parse(localStorage.getItem('crypton_stamps') || '[]');
     function renderStamps() {
       document.getElementById('stampCountVal').textContent = stamps.length;
@@ -1119,17 +1101,13 @@
       showToast('Study Stamp saved to Stamp Book');
     }
 
-    // Schedule Planner
     const defaultPlans = [
       { id: 1, topic: 'Electrostatics Numericals', subject: 'Physics', time: '19:30', dur: 50, done: false },
       { id: 2, topic: 'Organic Mechanisms Revision', subject: 'Chemistry', time: '21:00', dur: 25, done: false },
       { id: 3, topic: 'Definite Integration PYQs', subject: 'Maths', time: '22:00', dur: 50, done: false }
     ];
     let plans = JSON.parse(localStorage.getItem('crypton_plans') || 'null') || defaultPlans;
-
-    function savePlans() {
-      localStorage.setItem('crypton_plans', JSON.stringify(plans));
-    }
+    function savePlans() { localStorage.setItem('crypton_plans', JSON.stringify(plans)); }
 
     function renderPlans() {
       const list = document.getElementById('planList');
@@ -1176,17 +1154,15 @@
       list.querySelectorAll('[data-plan-del]').forEach(btn => {
         btn.addEventListener('click', () => {
           plans = plans.filter(x => x.id !== Number(btn.dataset.planDel));
-          savePlans();
-          renderPlans();
+          savePlans(); renderPlans();
         });
       });
     }
 
-    // ==================== FOCUS SOUNDS (OFFLINE WEB AUDIO API) ====================
+    // ==================== FOCUS SOUNDS ====================
     let audioCtx = null;
     let activeSoundNode = null;
     let soundGain = null;
-    let currentSound = 'off';
 
     function stopFocusSound() {
       if (activeSoundNode) {
@@ -1200,17 +1176,13 @@
 
     function playFocusSound(type) {
       stopFocusSound();
-      currentSound = type;
       document.getElementById('soundActiveLabel').textContent = type === 'off' ? 'Off' : `Playing: ${type}`;
       if (type === 'off') return;
-
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === 'suspended') audioCtx.resume();
-
         soundGain = audioCtx.createGain();
-        const vol = Number(document.getElementById('soundVol').value) / 100;
-        soundGain.gain.value = vol * 0.25;
+        soundGain.gain.value = (Number(document.getElementById('soundVol').value) / 100) * 0.25;
         soundGain.connect(audioCtx.destination);
 
         if (type === 'brown' || type === 'rain') {
@@ -1221,32 +1193,22 @@
           for (let i = 0; i < bufferSize; i++) {
             const white = Math.random() * 2 - 1;
             if (type === 'brown') {
-              out[i] = (lastOut + 0.02 * white) / 1.02;
-              lastOut = out[i];
-              out[i] *= 3.2;
+              out[i] = (lastOut + 0.02 * white) / 1.02; lastOut = out[i]; out[i] *= 3.2;
             } else {
-              out[i] = (lastOut + 0.14 * white) / 1.14;
-              lastOut = out[i];
-              out[i] *= 1.6;
+              out[i] = (lastOut + 0.14 * white) / 1.14; lastOut = out[i]; out[i] *= 1.6;
             }
           }
           const src = audioCtx.createBufferSource();
-          src.buffer = buffer;
-          src.loop = true;
-
+          src.buffer = buffer; src.loop = true;
           const filter = audioCtx.createBiquadFilter();
           filter.type = type === 'rain' ? 'bandpass' : 'lowpass';
           filter.frequency.value = type === 'rain' ? 1100 : 380;
-          src.connect(filter);
-          filter.connect(soundGain);
-          src.start();
+          src.connect(filter); filter.connect(soundGain); src.start();
           activeSoundNode = src;
         } else if (type === 'ambient') {
-          const o1 = audioCtx.createOscillator();
-          const o2 = audioCtx.createOscillator();
+          const o1 = audioCtx.createOscillator(), o2 = audioCtx.createOscillator();
           o1.type = 'sine'; o2.type = 'sine';
-          o1.frequency.value = 174;
-          o2.frequency.value = 178; // gentle focus beat
+          o1.frequency.value = 174; o2.frequency.value = 178;
           o1.connect(soundGain); o2.connect(soundGain);
           o1.start(); o2.start();
           activeSoundNode = [o1, o2];
@@ -1277,7 +1239,7 @@
       } catch {}
     }
 
-    // ==================== WAKE LOCK & APP/TAB SWITCH GUARD ====================
+    // ==================== WAKE LOCK & TAB SWITCH GUARD ====================
     async function requestWakeLock() {
       if (!('wakeLock' in navigator)) return;
       try { wakeLock = await navigator.wakeLock.request('screen'); } catch {}
@@ -1286,17 +1248,18 @@
       if (wakeLock) { try { await wakeLock.release(); } catch {} wakeLock = null; }
     }
 
-    // Regain-style App/Tab Leave Detection
     document.addEventListener('visibilitychange', () => {
       if (!isRunning || isOnBreak) return;
-
       if (document.visibilityState === 'hidden') {
         tabLeaveCount++;
         document.getElementById('tabLeaveVal').textContent = tabLeaveCount;
         document.getElementById('mentorAlertTabVal').textContent = `${alertCount} / ${tabLeaveCount}`;
+        const pct = totalTrackedSec > 0 ? Math.round((verifiedSec / totalTrackedSec) * 100) : 100;
+        focusHistory.push({ pct, status: 'AWAY' });
         triggerMentorAlert('Student switched app or left Crypton tab', true);
       } else if (document.visibilityState === 'visible') {
         requestWakeLock();
+        drawFocusChart();
         showToast('App/Tab switch logged to Mentor Dashboard');
       }
     });
@@ -1330,7 +1293,7 @@
     }
     initDetector();
 
-    // ==================== HELPERS & FORMATTERS ====================
+    // ==================== FORMATTERS & RENDERERS ====================
     const formatTime = (sec) => {
       const s = Math.max(0, Math.floor(sec));
       const h = String(Math.floor(s / 3600)).padStart(2, '0');
@@ -1364,9 +1327,7 @@
         { name: 'Priyanshu (You)', subject: activeSubject, totalSec: verifiedSec, status: currentStatus, isMe: true }
       ].sort((a, b) => b.totalSec - a.totalSec);
 
-      const myRank = all.findIndex(x => x.isMe) + 1;
-      document.getElementById('myRankVal').textContent = `#${myRank}`;
-
+      document.getElementById('myRankVal').textContent = `#${all.findIndex(x => x.isMe) + 1}`;
       document.getElementById('leaderboardList').innerHTML = all.map((u, idx) => `
         <div class="lb-row ${u.isMe ? 'me' : ''}">
           <div class="lb-left">
@@ -1413,55 +1374,109 @@
         timerMode === 'pomodoro' ? `Rounds: ${pomoRoundsCompleted} • Verified: ${formatMMSS(verifiedSec)}` : `Verified: ${formatTime(verifiedSec)}`;
     }
 
+    // ==================== UPGRADED LIVE FOCUS TIMELINE CHART ====================
     function drawFocusChart() {
+      const box = document.getElementById('chartBox');
       const canvas = document.getElementById('focusChart');
-      const rect = canvas.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) return;
+      const badge = document.getElementById('chartLiveBadge');
+      if (!box || !canvas) return;
 
-      const dpr = window.devicePixelRatio || 1;
-      canvas.width = Math.round(rect.width * dpr);
-      canvas.height = Math.round(rect.height * dpr);
+      const W = box.clientWidth || Math.round(box.getBoundingClientRect().width);
+      const H = box.clientHeight || Math.round(box.getBoundingClientRect().height);
+      if (W <= 10 || H <= 10) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+
       const ctx = canvas.getContext('2d');
-      ctx.scale(dpr, dpr);
-
-      const W = rect.width, H = rect.height;
-      const padL = 34, padR = 12, padT = 14, padB = 24;
-      const plotW = W - padL - padR, plotH = H - padT - padB;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
 
-      ctx.strokeStyle = '#e5e7eb'; ctx.fillStyle = '#6b7280'; ctx.font = '10px -apple-system, sans-serif';
+      const padL = 36, padR = 16, padT = 18, padB = 28;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      // Grid & Y-axis labels
+      ctx.strokeStyle = '#e5e7eb';
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#6b7280';
+      ctx.font = '600 10px -apple-system, sans-serif';
+      ctx.textAlign = 'left';
       [0, 50, 100].forEach(val => {
-        const y = padT + plotH - (val / 100) * plotH;
-        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+        const y = Math.round(padT + plotH - (val / 100) * plotH) + 0.5;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(W - padR, y);
+        ctx.stroke();
         ctx.fillText(`${val}%`, 4, y + 3);
       });
 
       if (focusHistory.length === 0) {
-        ctx.fillStyle = '#6b7280'; ctx.font = '12px -apple-system, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText('Start a study session to plot live focus timeline', W / 2, H / 2);
+        badge.className = 'tag';
+        badge.textContent = 'Waiting for session';
+        ctx.fillStyle = '#6b7280';
+        ctx.font = '600 12px -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Start Focus session to plot live timeline', W / 2, padT + plotH / 2 + 4);
         return;
       }
 
       const data = focusHistory.slice(-60);
-      const barW = Math.max(3, plotW / Math.max(data.length, 20));
+      const latest = data[data.length - 1];
+      badge.className = latest.status === 'STUDYING' ? 'tag green' : latest.status === 'BREAK' ? 'tag amber' : 'tag red';
+      badge.textContent = `LIVE • ${latest.pct}% (${focusHistory.length}s)`;
+
+      // Clean rolling slots (min 15 slots so graph smoothly grows left-to-right)
+      const slots = Math.max(15, data.length);
+      const stepX = plotW / (slots - 1);
+      const barW = Math.max(3, Math.min(12, stepX * 0.72));
+
+      // Presence color strip along bottom
       data.forEach((pt, i) => {
-        const x = padL + (i / Math.max(1, data.length - 1)) * (plotW - barW);
+        const x = padL + i * stepX;
         ctx.fillStyle = pt.status === 'STUDYING' ? '#15803d' : pt.status === 'BREAK' ? '#d97706' : '#be123c';
-        ctx.fillRect(x, padT + plotH + 6, Math.max(2, barW - 1), 8);
+        ctx.fillRect(Math.max(padL, x - barW / 2), padT + plotH + 7, barW, 9);
       });
 
-      ctx.beginPath();
-      data.forEach((pt, i) => {
-        const x = padL + (data.length === 1 ? plotW / 2 : (i / (data.length - 1)) * plotW);
-        const y = padT + plotH - (pt.pct / 100) * plotH;
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      });
-      ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2; ctx.stroke();
+      // Line + area fill
+      if (data.length >= 2) {
+        ctx.beginPath();
+        data.forEach((pt, i) => {
+          const x = padL + i * stepX;
+          const y = padT + plotH - (pt.pct / 100) * plotH;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = '#2563eb';
+        ctx.lineWidth = 2.4;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
 
-      if (data.length > 1) {
-        ctx.lineTo(padL + plotW, padT + plotH); ctx.lineTo(padL, padT + plotH);
-        ctx.closePath(); ctx.fillStyle = 'rgba(37, 99, 235, 0.08)'; ctx.fill();
+        const lastX = padL + (data.length - 1) * stepX;
+        ctx.lineTo(lastX, padT + plotH);
+        ctx.lineTo(padL, padT + plotH);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(37, 99, 235, 0.10)';
+        ctx.fill();
       }
+
+      // Highlight latest live point with dot & value label
+      const lx = padL + (data.length - 1) * stepX;
+      const ly = padT + plotH - (latest.pct / 100) * plotH;
+      ctx.beginPath();
+      ctx.arc(lx, ly, 4.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#2563eb';
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+    }
+
+    // Auto-redraw whenever Mentor tab becomes visible or resizes
+    if ('ResizeObserver' in window) {
+      const ro = new ResizeObserver(() => drawFocusChart());
+      ro.observe(document.getElementById('chartBox'));
     }
 
     // ==================== VISION LOOP ====================
@@ -1541,7 +1556,6 @@
     function onTick() {
       if (!isRunning) return;
 
-      // Handle Pomodoro Auto-Break or Manual Break
       if (isOnBreak) {
         if (timerMode === 'pomodoro' && pomoPhase === 'break') {
           countdownRemaining--;
@@ -1617,7 +1631,6 @@
           captureProof('Auto');
         }
 
-        // Countdown / Pomodoro progression
         if (timerMode === 'timer' || (timerMode === 'pomodoro' && pomoPhase === 'focus')) {
           countdownRemaining--;
           if (countdownRemaining <= 0) {
@@ -1643,7 +1656,6 @@
         }
       }
 
-      // Sync Metrics
       const formatted = formatTime(verifiedSec);
       const focusPct = totalTrackedSec > 0 ? Math.round((verifiedSec / totalTrackedSec) * 100) : 100;
 
@@ -1660,7 +1672,7 @@
       drawFocusChart();
     }
 
-    // ==================== SESSION START / STOP / BREAK ====================
+    // ==================== SESSION CONTROLS ====================
     async function startSession() {
       try {
         stream = await navigator.mediaDevices.getUserMedia({
@@ -1696,10 +1708,15 @@
       secondsSinceLastProof = 0;
       alertSentForCurrentAbsence = false;
 
+      if (focusHistory.length === 0) {
+        focusHistory.push({ pct: 100, status: 'STUDYING' });
+      }
+
       setTimeout(() => { baselineSkinRatio = analyzePixels().skinRatio; }, 700);
 
       setStatus('STUDYING', `Monitoring ${activeSubject} (${timerMode})`);
       addLog(`Started ${timerMode} session — ${activeSubject}${strictMode ? ' [Strict Mode]' : ''}.`, 'info');
+      drawFocusChart();
       showToast(strictMode ? 'Strict Mode Active — App-switch guard ON' : 'Study session started');
 
       detectionLoop();
@@ -1713,9 +1730,7 @@
         return;
       }
 
-      if (verifiedSec >= 10 && stream && video.readyState >= 2) {
-        saveStudyStamp();
-      }
+      if (verifiedSec >= 10 && stream && video.readyState >= 2) saveStudyStamp();
 
       isRunning = false;
       isOnBreak = false;
@@ -1781,7 +1796,6 @@
       addLog(`ALERT: ${reason}.`, 'danger');
     }
 
-    // Center-cropped 4:3 snapshot helper
     function captureCleanCanvasImage(watermarkPrefix) {
       const vw = video.videoWidth || 640;
       const vh = video.videoHeight || 480;
@@ -1879,7 +1893,7 @@
       });
     }
 
-    // ==================== YOUTUBE STUDY MODE (SHORTS BLOCKER) ====================
+    // ==================== YOUTUBE STUDY MODE ====================
     function extractYouTubeId(urlStr) {
       try {
         const u = new URL(urlStr);
@@ -1888,25 +1902,19 @@
         if (u.pathname.includes('/live/')) return u.pathname.split('/live/')[1].split('/')[0];
         if (u.pathname.includes('/embed/')) return u.pathname.split('/embed/')[1].split('/')[0];
         return u.searchParams.get('v');
-      } catch {
-        return null;
-      }
+      } catch { return null; }
     }
 
     document.getElementById('ytForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      const val = document.getElementById('ytInput').value.trim();
-      const id = extractYouTubeId(val);
+      const id = extractYouTubeId(document.getElementById('ytInput').value.trim());
       if (id === 'SHORTS_BLOCKED') {
         playTone(420, 0.25);
         showToast('YouTube Shorts blocked in Study Mode!');
         addLog('Blocked attempt to open YouTube Shorts in Study Mode.', 'warn');
         return;
       }
-      if (!id) {
-        showToast('Paste a valid YouTube lecture URL');
-        return;
-      }
+      if (!id) { showToast('Paste a valid YouTube lecture URL'); return; }
       document.getElementById('ytIframe').src = `https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1`;
       document.getElementById('ytFrameWrap').classList.add('show');
       document.getElementById('ytHint').style.display = 'none';
@@ -1945,13 +1953,12 @@
     function shareWhatsApp() {
       window.open(`https://wa.me/?text=${encodeURIComponent(buildReportText())}`, '_blank', 'noopener');
     }
-
     async function copyReport() {
       try { await navigator.clipboard.writeText(buildReportText()); showToast('Study report copied'); }
       catch { showToast('Use WhatsApp button to share'); }
     }
 
-    // ==================== NAVIGATION & CONTROLS ====================
+    // ==================== NAVIGATION & EVENTS ====================
     function switchTab(tab) {
       document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
       ['focus', 'groups', 'planner', 'mentor'].forEach(v => {
@@ -1960,7 +1967,8 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (tab === 'mentor') {
         unreadAlerts = 0; updateBadges();
-        requestAnimationFrame(drawFocusChart);
+        requestAnimationFrame(() => drawFocusChart());
+        setTimeout(() => drawFocusChart(), 80);
       }
       if (tab === 'groups') renderLeaderboard();
     }
@@ -2022,8 +2030,7 @@
     });
 
     document.getElementById('pinUnlockBtn').addEventListener('click', () => {
-      const pin = document.getElementById('pinInput').value.trim();
-      if (pin === '1234') {
+      if (document.getElementById('pinInput').value.trim() === '1234') {
         strictUnlocked = true;
         document.getElementById('pinInput').value = '';
         stopSession(true);
@@ -2038,8 +2045,7 @@
       const topic = document.getElementById('planTopic').value.trim();
       if (!topic) return;
       plans.unshift({
-        id: Date.now(),
-        topic,
+        id: Date.now(), topic,
         subject: document.getElementById('planSubject').value,
         time: document.getElementById('planTime').value,
         dur: Number(document.getElementById('planDur').value),
@@ -2061,9 +2067,7 @@
       try {
         if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
         else await document.exitFullscreen();
-      } catch {
-        showToast('Fullscreen not supported on this browser');
-      }
+      } catch { showToast('Fullscreen not supported on this browser'); }
     });
 
     function applyBatchFilter(filter) {
@@ -2110,7 +2114,6 @@
     window.addEventListener('resize', drawFocusChart);
     window.addEventListener('orientationchange', () => setTimeout(drawFocusChart, 200));
 
-    // Initial Renders
     updateStreakUI();
     renderSubjectBars();
     renderLeaderboard();
