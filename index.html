@@ -2,421 +2,889 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CRYPTON v2 — AI Self-Study Monitor</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f6f7f9" />
+  <title>Crypton — Self-Study Tracker</title>
   <style>
     :root {
-      --bg: #040711;
-      --glass: rgba(15, 23, 42, 0.62);
-      --glass-strong: rgba(17, 25, 45, 0.82);
-      --glass-soft: rgba(30, 41, 59, 0.48);
-      --border: rgba(148, 163, 184, 0.16);
-      --border-glow: rgba(34, 211, 238, 0.42);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --cyan: #22d3ee;
-      --indigo: #818cf8;
-      --green: #10b981;
-      --amber: #f59e0b;
-      --red: #f43f5e;
-      --wa: #25d366;
+      --bg: #f5f6f8;
+      --surface: #ffffff;
+      --surface-subtle: #f9fafb;
+      --border: #e5e7eb;
+      --border-strong: #d1d5db;
+      --ink: #111827;
+      --ink-2: #4b5563;
+      --muted: #6b7280;
+
+      --accent: #18181b;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --green-border: #bbf7d0;
+
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --amber-border: #fde68a;
+
+      --red: #be123c;
+      --red-bg: #ffe4e6;
+      --red-border: #fecdd3;
+
+      --wa: #16a34a;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100%;
+      overflow-x: hidden;
+    }
 
     body {
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 18px;
-      overflow-x: hidden;
-      background-image:
-        radial-gradient(circle at 12% 10%, rgba(34, 211, 238, 0.14), transparent 36%),
-        radial-gradient(circle at 88% 18%, rgba(129, 140, 248, 0.14), transparent 38%),
-        radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.08), transparent 42%);
+      padding-bottom: calc(80px + env(safe-area-inset-bottom));
     }
 
-    /* Top Bar */
+    @media (min-width: 768px) {
+      body { padding-bottom: 32px; }
+    }
+
+    /* Sticky Top Header */
     .topbar {
-      max-width: 1220px;
-      margin: 0 auto 20px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 12px 16px;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      background: var(--glass-strong);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      letter-spacing: -0.5px;
+    }
+
+    .brand-text h1 {
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      line-height: 1.15;
+    }
+
+    .brand-text span {
+      font-size: 0.72rem;
+      color: var(--muted);
+      display: block;
+    }
+
+    /* Desktop/Tablet Segmented Tabs */
+    .desktop-tabs {
+      display: none;
+      background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 14px 20px;
-      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.35);
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
     }
 
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-orb {
-      width: 34px; height: 34px; border-radius: 10px;
-      background: linear-gradient(135deg, rgba(34, 211, 238, 0.25), rgba(129, 140, 248, 0.35));
-      border: 1px solid var(--border-glow);
-      display: grid; place-items: center;
-      box-shadow: 0 0 18px rgba(34, 211, 238, 0.3);
+    @media (min-width: 768px) {
+      .desktop-tabs { display: flex; }
     }
-    .brand-orb::after {
-      content: ""; width: 11px; height: 11px; border-radius: 50%;
-      background: var(--cyan); box-shadow: 0 0 12px var(--cyan);
-    }
-    .brand h1 {
-      font-size: 1.2rem; letter-spacing: 2px; font-weight: 800;
-      background: linear-gradient(90deg, #fff, var(--cyan));
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    }
-    .brand span { font-size: 0.74rem; color: var(--muted); display: block; margin-top: 1px; }
 
-    .tabs {
-      display: flex; gap: 6px; background: rgba(4, 7, 17, 0.75);
-      border: 1px solid var(--border); padding: 5px; border-radius: 12px;
-    }
     .tab-btn {
-      border: none; background: transparent; color: var(--muted);
-      padding: 9px 16px; border-radius: 9px; cursor: pointer;
-      font-weight: 600; font-size: 0.86rem; display: flex; align-items: center; gap: 8px;
-      transition: all 0.2s ease;
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      padding: 8px 16px;
+      border-radius: 7px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.15s, color 0.15s;
     }
-    .tab-btn:hover { color: var(--text); }
+
     .tab-btn.active {
-      background: linear-gradient(135deg, var(--cyan), #0ea5e9);
-      color: #03111c; box-shadow: 0 0 18px rgba(34, 211, 238, 0.35);
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
     }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .engine-dot-wrap {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      color: var(--muted);
+      padding: 6px 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    @media (min-width: 960px) {
+      .engine-dot-wrap { display: inline-flex; }
+    }
+
+    .engine-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+    .engine-dot.ready { background: var(--green); }
+
+    select.clean-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 10px center;
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+      padding: 7px 28px 7px 10px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 36px;
+    }
+
     .badge {
-      background: var(--red); color: #fff; font-size: 0.7rem; padding: 2px 7px;
-      border-radius: 99px; font-weight: 700; display: none;
+      background: var(--red);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 99px;
+      display: none;
     }
     .badge.show { display: inline-block; }
 
-    .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .ai-chip {
-      font-size: 0.74rem; font-weight: 600; padding: 6px 11px; border-radius: 99px;
-      background: rgba(34, 211, 238, 0.1); border: 1px solid rgba(34, 211, 238, 0.3);
-      color: var(--cyan);
-    }
-    .ai-chip.warn { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.35); color: var(--amber); }
-
-    select.glass-select {
-      background: rgba(4, 7, 17, 0.85); color: var(--text);
-      border: 1px solid var(--border); padding: 7px 11px;
-      border-radius: 10px; font-size: 0.8rem; outline: none; cursor: pointer;
+    /* Main Layout */
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 14px 14px 0;
     }
 
-    /* Container & Glass Cards */
-    .container { max-width: 1220px; margin: 0 auto; }
-    .view { display: none; animation: fadeIn 0.22s ease; }
+    @media (min-width: 768px) {
+      .container { padding: 20px 20px 0; }
+    }
+
+    .view { display: none; }
     .view.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-    .grid-main { display: grid; grid-template-columns: 1.22fr 1fr; gap: 20px; }
-    .grid-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-    @media (max-width: 900px) { .grid-main, .grid-equal { grid-template-columns: 1fr; } }
+    .grid-student {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
 
+    @media (min-width: 820px) {
+      .grid-student {
+        grid-template-columns: 1.15fr 1fr;
+        gap: 18px;
+        align-items: start;
+      }
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 820px) {
+      .grid-2 {
+        grid-template-columns: 1.15fr 1fr;
+        gap: 18px;
+      }
+    }
+
+    .grid-equal {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 820px) {
+      .grid-equal {
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+    }
+
+    /* Clean Surface Card */
     .card {
-      background: var(--glass);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 20px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
     }
-    .card-header {
-      display: flex; justify-content: space-between; align-items: center;
-      gap: 10px; margin-bottom: 14px; flex-wrap: wrap;
-    }
-    .card-title { font-size: 0.96rem; font-weight: 700; color: #e2e8f0; letter-spacing: 0.3px; }
-    .card-sub { font-size: 0.76rem; color: var(--muted); }
 
-    /* Camera Viewport + AI HUD */
-    .cam-wrap {
-      position: relative; width: 100%; aspect-ratio: 4 / 3;
-      background: #020617; border-radius: 14px; overflow: hidden;
-      border: 2px solid var(--border); transition: border-color 0.25s, box-shadow 0.25s;
+    @media (min-width: 768px) {
+      .card { padding: 20px; }
     }
-    .cam-wrap.status-studying { border-color: var(--green); box-shadow: 0 0 24px rgba(16, 185, 129, 0.22); }
-    .cam-wrap.status-break { border-color: var(--amber); box-shadow: 0 0 22px rgba(245, 158, 11, 0.2); }
-    .cam-wrap.status-away { border-color: var(--red); box-shadow: 0 0 28px rgba(244, 63, 94, 0.38); }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .card-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Status Tags */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      background: var(--surface-subtle);
+      color: var(--ink-2);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .tag::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .tag.green { background: var(--green-bg); color: var(--green); border-color: var(--green-border); }
+    .tag.green::before { background: var(--green); }
+    .tag.amber { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-border); }
+    .tag.amber::before { background: var(--amber); }
+    .tag.red { background: var(--red-bg); color: var(--red); border-color: var(--red-border); }
+    .tag.red::before { background: var(--red); }
+
+    /* Camera Preview (Compact on mobile so timer stays above fold) */
+    .cam-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #111827;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      transition: border-color 0.2s;
+    }
+
+    @media (min-width: 768px) {
+      .cam-wrap { aspect-ratio: 4 / 3; }
+    }
+
+    .cam-wrap.status-studying { border-color: var(--green); }
+    .cam-wrap.status-break { border-color: var(--amber); }
+    .cam-wrap.status-away { border-color: var(--red); }
 
     video, canvas.hud-canvas {
-      position: absolute; inset: 0; width: 100%; height: 100%;
-      object-fit: cover; transform: scaleX(-1);
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
     }
     canvas.hud-canvas { pointer-events: none; }
 
     .cam-placeholder {
-      position: absolute; inset: 0; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; text-align: center;
-      padding: 24px; gap: 10px; color: var(--muted); z-index: 2;
-      background: radial-gradient(circle at center, rgba(34, 211, 238, 0.08), rgba(2, 6, 23, 0.95));
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      gap: 6px;
+      background: #18181b;
+      color: #d4d4d8;
+      z-index: 2;
     }
-    .cam-placeholder strong { color: var(--text); font-size: 1rem; }
+    .cam-placeholder strong { font-size: 0.92rem; color: #fff; }
+    .cam-placeholder span { font-size: 0.76rem; color: #a1a1aa; max-width: 320px; line-height: 1.4; }
 
-    .cam-hud-top {
-      position: absolute; top: 12px; left: 12px; right: 12px; z-index: 3;
-      display: flex; justify-content: space-between; align-items: center; pointer-events: none;
+    .cam-overlay-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 3;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
     }
-    .cam-hud-bottom {
-      position: absolute; bottom: 12px; left: 12px; right: 12px; z-index: 3;
-      background: rgba(4, 7, 17, 0.78); backdrop-filter: blur(10px);
-      border: 1px solid var(--border); border-radius: 11px;
-      padding: 9px 13px; display: flex; justify-content: space-between; gap: 10px;
+
+    .cam-chip {
+      background: rgba(17, 24, 39, 0.76);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 7px;
+      backdrop-filter: blur(4px);
+    }
+
+    .cam-footer {
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
       font-size: 0.78rem;
+      color: var(--ink-2);
+      flex-wrap: wrap;
     }
 
-    .pill {
-      padding: 5px 12px; border-radius: 99px; font-size: 0.74rem; font-weight: 700;
-      background: rgba(4, 7, 17, 0.8); border: 1px solid var(--border);
-      backdrop-filter: blur(8px); letter-spacing: 0.4px;
+    /* Subject Pills */
+    .subject-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
     }
-    .pill.green { color: var(--green); border-color: rgba(16, 185, 129, 0.55); }
-    .pill.amber { color: var(--amber); border-color: rgba(245, 158, 11, 0.55); }
-    .pill.red { color: var(--red); border-color: rgba(244, 63, 94, 0.65); }
-    .pill.cyan { color: var(--cyan); border-color: rgba(34, 211, 238, 0.55); }
 
-    /* Subject Selector */
-    .subject-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
     .subj-btn {
-      flex: 1; min-width: 82px; padding: 8px 10px; border-radius: 10px;
-      background: var(--glass-soft); border: 1px solid var(--border);
-      color: var(--muted); font-size: 0.8rem; font-weight: 600; cursor: pointer;
-      transition: all 0.2s ease;
+      padding: 9px 6px;
+      border-radius: 9px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--ink-2);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 38px;
+      transition: all 0.15s;
     }
-    .subj-btn:hover { color: var(--text); border-color: rgba(34, 211, 238, 0.35); }
+
     .subj-btn.active {
-      background: rgba(34, 211, 238, 0.16); border-color: var(--cyan);
-      color: var(--cyan); box-shadow: 0 0 14px rgba(34, 211, 238, 0.2);
+      background: var(--blue-soft);
+      border-color: var(--blue);
+      color: var(--blue);
     }
 
-    /* Animated SVG Focus Ring */
-    .ring-stage {
-      position: relative; width: 204px; height: 204px; margin: 6px auto 14px;
-      display: grid; place-items: center;
+    /* Clean Timer Block */
+    .timer-card-inner {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
     }
-    .ring-stage svg { position: absolute; inset: 0; transform: rotate(-90deg); }
-    .ring-bg { fill: none; stroke: rgba(148, 163, 184, 0.14); stroke-width: 10; }
-    .ring-progress {
-      fill: none; stroke: var(--cyan); stroke-width: 10; stroke-linecap: round;
-      stroke-dasharray: 565.48; stroke-dashoffset: 565.48;
-      transition: stroke-dashoffset 0.6s ease, stroke 0.3s ease;
-      filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.55));
+
+    .timer-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 6px;
     }
-    .ring-center { text-align: center; z-index: 1; }
+
     .timer-display {
-      font-size: 1.85rem; font-weight: 800; letter-spacing: 1.5px;
-      font-variant-numeric: tabular-nums; color: var(--text);
+      font-size: 2.35rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      line-height: 1.1;
     }
-    .timer-meta { font-size: 0.74rem; color: var(--cyan); margin-top: 3px; font-weight: 600; }
-    .goal-meta { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
 
-    /* Buttons */
-    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-    button.action {
-      padding: 11px 12px; border: none; border-radius: 11px; font-weight: 700;
-      cursor: pointer; font-size: 0.84rem; transition: transform 0.12s, opacity 0.15s;
+    @media (min-width: 768px) {
+      .timer-display { font-size: 2.75rem; }
     }
-    button.action:active:not(:disabled) { transform: scale(0.98); }
-    button.action:disabled { opacity: 0.38; cursor: not-allowed; }
-    .btn-start { background: linear-gradient(135deg, #10b981, #059669); color: #021d14; }
-    .btn-break { background: linear-gradient(135deg, #f59e0b, #d97706); color: #1f1002; }
-    .btn-proof { background: var(--glass-soft); color: var(--text); border: 1px solid var(--border); }
-    .btn-stop { background: linear-gradient(135deg, #f43f5e, #e11d48); color: #fff; }
-    .btn-wa {
-      width: 100%; background: linear-gradient(135deg, #25d366, #16a34a);
-      color: #031f0d; margin-top: 8px;
+
+    .goal-pct-text {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--blue);
     }
-    .btn-copy {
-      width: 100%; background: var(--glass-soft); color: var(--text);
-      border: 1px solid var(--border); margin-top: 8px;
+
+    .progress-track {
+      height: 8px;
+      background: #e5e7eb;
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 10px 0 8px;
     }
-    .btn-warn-mentor {
-      background: rgba(244, 63, 94, 0.18); color: #fda4af;
-      border: 1px solid rgba(244, 63, 94, 0.45); padding: 7px 12px;
-      border-radius: 9px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--blue);
+      border-radius: 99px;
+      transition: width 0.5s ease, background 0.2s ease;
     }
-    .btn-warn-mentor:hover { background: rgba(244, 63, 94, 0.28); }
+    .progress-fill.green { background: var(--green); }
+    .progress-fill.amber { background: var(--amber); }
+    .progress-fill.red { background: var(--red); }
 
-    /* Metrics & Subject Bars */
-    .metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
-    .metric {
-      background: var(--glass-soft); border: 1px solid var(--border);
-      border-radius: 12px; padding: 11px 13px;
+    .timer-sub-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--muted);
     }
-    .metric .label { font-size: 0.72rem; color: var(--muted); }
-    .metric .val { font-size: 1.18rem; font-weight: 800; margin-top: 3px; }
 
-    .subject-bars { display: flex; flex-direction: column; gap: 9px; margin-top: 14px; }
-    .sbar-item { font-size: 0.76rem; }
-    .sbar-head { display: flex; justify-content: space-between; margin-bottom: 4px; color: var(--muted); }
-    .sbar-head strong { color: var(--text); }
-    .sbar-track { height: 7px; border-radius: 99px; background: rgba(148, 163, 184, 0.14); overflow: hidden; }
-    .sbar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--cyan), var(--indigo)); width: 0%; transition: width 0.4s ease; }
-
-    /* Alerts & Mentor Warning Banner */
-    .alert-banner {
-      margin-top: 12px; padding: 11px 13px; border-radius: 11px;
-      background: rgba(244, 63, 94, 0.14); border: 1px solid var(--red);
-      color: #fecdd3; font-size: 0.82rem; display: none;
+    /* Touch-friendly Action Buttons */
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
     }
-    .alert-banner.show { display: block; }
 
-    .mentor-ping-toast {
-      margin-top: 12px; padding: 12px 14px; border-radius: 11px;
-      background: rgba(129, 140, 248, 0.18); border: 1px solid var(--indigo);
-      color: #e0e7ff; font-size: 0.84rem; display: none;
-      justify-content: space-between; align-items: center; gap: 10px;
+    button.btn {
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: opacity 0.15s, background 0.15s;
     }
-    .mentor-ping-toast.show { display: flex; }
+    button.btn:active:not(:disabled) { transform: scale(0.985); }
+    button.btn:disabled { opacity: 0.42; cursor: not-allowed; }
 
-    /* Mentor Dashboard Specifics */
-    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
-    @media (max-width: 760px) { .stats-row { grid-template-columns: repeat(2, 1fr); } }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--border-strong); }
+    .btn-amber { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-border); }
+    .btn-danger { background: var(--red-bg); color: var(--red); border-color: var(--red-border); }
+    .btn-wa { background: var(--wa); color: #fff; }
 
-    .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
-    .filter-btn {
-      background: var(--glass-soft); border: 1px solid var(--border); color: var(--muted);
-      padding: 5px 11px; border-radius: 99px; font-size: 0.74rem; font-weight: 600; cursor: pointer;
+    /* Compact KPI Strip */
+    .kpi-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
     }
-    .filter-btn.active { background: rgba(34, 211, 238, 0.18); color: var(--cyan); border-color: var(--cyan); }
 
-    .batch-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-    @media (max-width: 900px) { .batch-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 520px) { .batch-grid { grid-template-columns: 1fr; } }
-
-    .student-tile {
-      background: var(--glass-soft); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px; transition: border-color 0.2s;
+    @media (min-width: 640px) {
+      .kpi-grid-4 { grid-template-columns: repeat(4, 1fr); gap: 12px; }
     }
-    .student-tile.live-user { border-color: rgba(34, 211, 238, 0.55); background: rgba(34, 211, 238, 0.06); }
-    .student-tile.hidden { display: none; }
-    .student-name { font-weight: 700; font-size: 0.9rem; margin-bottom: 3px; }
-    .student-meta { font-size: 0.75rem; color: var(--muted); margin-bottom: 9px; }
 
-    /* Focus Chart */
+    .kpi-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 12px;
+    }
+
+    .kpi-box.white { background: var(--surface); box-shadow: var(--shadow); }
+    .kpi-label { font-size: 0.72rem; color: var(--muted); font-weight: 500; }
+    .kpi-val { font-size: 1.12rem; font-weight: 700; margin-top: 3px; font-variant-numeric: tabular-nums; }
+
+    /* Banners */
+    .banner {
+      margin-top: 10px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      line-height: 1.4;
+      display: none;
+    }
+    .banner.show { display: block; }
+    .banner.danger { background: var(--red-bg); border: 1px solid var(--red-border); color: var(--red); font-weight: 600; }
+    .banner.mentor-msg {
+      background: var(--blue-soft); border: 1px solid #bfdbfe; color: #1e40af;
+      display: none; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .banner.mentor-msg.show { display: flex; }
+
+    /* Subject Distribution Bars */
+    .subj-bars { display: flex; flex-direction: column; gap: 9px; margin-top: 14px; }
+    .sbar-row { font-size: 0.76rem; }
+    .sbar-top { display: flex; justify-content: space-between; margin-bottom: 4px; color: var(--ink-2); }
+    .sbar-track { height: 6px; background: #e5e7eb; border-radius: 99px; overflow: hidden; }
+    .sbar-fill { height: 100%; background: var(--accent); border-radius: 99px; width: 0%; transition: width 0.35s ease; }
+
+    .share-row {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    /* Mentor Dashboard Elements */
+    .section-gap { margin-bottom: 14px; }
+    @media (min-width: 768px) { .section-gap { margin-bottom: 18px; } }
+
     .chart-box {
-      position: relative; width: 100%; height: 210px;
-      background: rgba(4, 7, 17, 0.55); border: 1px solid var(--border);
-      border-radius: 12px; overflow: hidden;
+      width: 100%;
+      height: 190px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
     }
     #focusChart { width: 100%; height: 100%; display: block; }
+
     .chart-legend {
-      display: flex; gap: 14px; font-size: 0.73rem; color: var(--muted); margin-top: 10px; flex-wrap: wrap;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.73rem;
+      color: var(--muted);
+      margin-top: 9px;
     }
-    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+    .legend-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+
+    /* Inline Warning Composer (Touch-friendly, no prompt popup) */
+    .warning-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .warning-input {
+      flex: 1;
+      min-width: 0;
+      min-height: 40px;
+      padding: 8px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      font-size: 0.82rem;
+      color: var(--ink);
+      background: var(--surface);
+      outline: none;
+    }
+    .warning-input:focus { border-color: var(--blue); }
+
+    /* Batch Filters & Grid */
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .filter-btn {
+      padding: 6px 12px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--ink-2);
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      min-height: 32px;
+    }
+    .filter-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .batch-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 540px) { .batch-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 960px) { .batch-grid { grid-template-columns: repeat(4, 1fr); } }
+
+    .student-tile {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 13px;
+    }
+    .student-tile.live-user {
+      background: var(--surface);
+      border-color: var(--blue);
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.15);
+    }
+    .student-tile.hidden { display: none; }
+    .student-name { font-weight: 700; font-size: 0.88rem; }
+    .student-meta { font-size: 0.75rem; color: var(--muted); margin: 3px 0 9px; font-variant-numeric: tabular-nums; }
 
     /* Logs & Proof Gallery */
-    .log-list { max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-    .log-item {
-      background: var(--glass-soft); border-left: 3px solid var(--cyan);
-      padding: 9px 12px; border-radius: 9px; font-size: 0.8rem; line-height: 1.4;
+    .log-list {
+      max-height: 270px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
-    .log-item.danger { border-left-color: var(--red); }
-    .log-item.warn { border-left-color: var(--amber); }
-    .log-time { font-size: 0.7rem; color: var(--muted); display: block; margin-bottom: 2px; }
+    .log-item {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--blue);
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 0.79rem;
+      line-height: 1.4;
+    }
+    .log-item.danger { border-left-color: var(--red); background: #fff5f6; }
+    .log-item.warn { border-left-color: var(--amber); background: #fffbeb; }
+    .log-time { font-size: 0.69rem; color: var(--muted); display: block; margin-bottom: 2px; font-weight: 600; }
 
     .proof-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
-      gap: 12px; max-height: 310px; overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      max-height: 320px;
+      overflow-y: auto;
     }
-    .proof-card {
-      background: var(--glass-soft); border: 1px solid var(--border);
-      border-radius: 11px; overflow: hidden;
+    @media (min-width: 1024px) {
+      .proof-grid { grid-template-columns: repeat(3, 1fr); }
     }
-    .proof-card img { width: 100%; display: block; }
-    .proof-meta { padding: 7px 9px; font-size: 0.71rem; color: var(--muted); display: flex; justify-content: space-between; }
 
-    .empty-msg { color: var(--muted); font-size: 0.82rem; padding: 22px 10px; text-align: center; }
-    .note { margin-top: 12px; font-size: 0.75rem; color: var(--muted); line-height: 1.45; }
-    .wa-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; margin-top: 12px; }
+    .proof-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .proof-card img { width: 100%; display: block; aspect-ratio: 4 / 3; object-fit: cover; }
+    .proof-meta {
+      padding: 6px 8px;
+      font-size: 0.7rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .empty-msg {
+      color: var(--muted);
+      font-size: 0.8rem;
+      padding: 20px 8px;
+      text-align: center;
+      grid-column: 1 / -1;
+    }
+
+    /* Native-feel Mobile Bottom Nav */
+    .mobile-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 6px 12px calc(6px + env(safe-area-inset-bottom));
+      gap: 8px;
+    }
+
+    @media (min-width: 768px) {
+      .mobile-nav { display: none; }
+    }
+
+    .mnav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      cursor: pointer;
+    }
+    .mnav-btn.active {
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--ink);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 60;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    @media (min-width: 768px) {
+      .toast { bottom: 24px; }
+    }
   </style>
 </head>
 <body>
 
+  <!-- Top Navigation -->
   <header class="topbar">
-    <div class="brand">
-      <div class="brand-orb"></div>
-      <div>
-        <h1>CRYPTON</h1>
-        <span>AI Self-Study Verification • Coaching &amp; Parent Suite</span>
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">C</div>
+        <div class="brand-text">
+          <h1>Crypton</h1>
+          <span>Self-Study Verification</span>
+        </div>
       </div>
-    </div>
 
-    <div class="tabs">
-      <button class="tab-btn active" data-tab="student">Student Desk</button>
-      <button class="tab-btn" data-tab="mentor">
-        Parent / Mentor
-        <span id="alertBadge" class="badge">0</span>
-      </button>
-    </div>
+      <div class="desktop-tabs">
+        <button class="tab-btn active" data-tab="student">Study Desk</button>
+        <button class="tab-btn" data-tab="mentor">
+          Parent / Mentor
+          <span class="badge alertBadge">0</span>
+        </button>
+      </div>
 
-    <div class="topbar-right">
-      <span id="aiEngineChip" class="ai-chip">Loading AI Vision...</span>
-      <select id="modeSelect" class="glass-select" title="Switch Demo or Real Timing">
-        <option value="demo" selected>Demo Mode (15s proof / 5s alert)</option>
-        <option value="real">Real Mode (30m proof / 2m alert)</option>
-      </select>
+      <div class="header-controls">
+        <div class="engine-dot-wrap" title="On-device presence detector status">
+          <span id="engineDot" class="engine-dot"></span>
+          <span id="engineText">Starting detector...</span>
+        </div>
+        <select id="modeSelect" class="clean-select" aria-label="Timing mode">
+          <option value="demo" selected>Demo (15s / 5s)</option>
+          <option value="real">Real (30m / 2m)</option>
+        </select>
+      </div>
     </div>
   </header>
 
   <main class="container">
-    <!-- ================= STUDENT VIEW ================= -->
+    <!-- ==================== STUDENT DESK VIEW ==================== -->
     <section id="studentView" class="view active">
-      <div class="grid-main">
-        <!-- Left: AI Camera Feed -->
+      <div class="grid-student">
+        <!-- Camera Column -->
         <div class="card">
-          <div class="card-header">
+          <div class="card-head">
             <div>
-              <div class="card-title">Live AI Study Camera (On-Device)</div>
-              <div class="card-sub">Face presence &amp; gaze checked locally — no video leaves your device</div>
+              <div class="card-title">Desk Camera Check</div>
+              <div class="card-sub">Runs locally on this device. No video is uploaded.</div>
             </div>
-            <span id="camStateText" class="pill">CAMERA OFF</span>
+            <span id="liveTag" class="tag">IDLE</span>
           </div>
 
           <div id="camWrap" class="cam-wrap">
-            <video id="video" autoplay playsinline muted></video>
+            <video id="video" autoplay playsinline webkit-playsinline muted></video>
             <canvas id="hudCanvas" class="hud-canvas"></canvas>
 
             <div id="camPlaceholder" class="cam-placeholder">
-              <strong>AI Vision activates only when Study Timer starts</strong>
-              <span>Tracks face presence, blocked lens, and sustained distractions. Captures compressed study proofs at fixed intervals.</span>
+              <strong>Camera starts only during a study session</strong>
+              <span>Keep your phone or tablet propped on your desk. Proof snapshots are taken automatically on schedule.</span>
             </div>
 
-            <div class="cam-hud-top">
-              <span id="livePill" class="pill">IDLE</span>
-              <span id="nextProofPill" class="pill cyan">Next proof: --</span>
-            </div>
-
-            <div class="cam-hud-bottom">
-              <span id="visionDetail">Ready to start session...</span>
-              <span id="awayCounterText">Away: 0s</span>
+            <div class="cam-overlay-top">
+              <span id="nextProofChip" class="cam-chip">Next proof: --</span>
+              <span id="awayChip" class="cam-chip">Away: 0s</span>
             </div>
           </div>
 
-          <div id="studentAlertBox" class="alert-banner"></div>
-          <div id="mentorPingToast" class="mentor-ping-toast">
+          <div class="cam-footer">
+            <span id="visionDetail">Ready to begin session</span>
+            <span id="wakeLockText" style="color:var(--muted);">Screen lock: Normal</span>
+          </div>
+
+          <div id="studentAlertBox" class="banner danger"></div>
+
+          <div id="mentorPingBox" class="banner mentor-msg">
             <span id="mentorPingText"></span>
-            <button id="dismissPingBtn" class="filter-btn active">Got it</button>
+            <button id="dismissPingBtn" class="filter-btn active" style="min-height:30px;">OK</button>
           </div>
-
-          <p class="note">
-            <strong>Live Demo Tip:</strong> Session start karke apna face camera ke saamne rakhein (AI green tracking box dikhega). Test karne ke liye 5 second ke liye frame se bahar jayein ya lens par haath rakh dein.
-          </p>
         </div>
 
-        <!-- Right: Subject, Focus Ring & Controls -->
+        <!-- Timer & Controls Column -->
         <div class="card">
-          <div class="card-header">
+          <div class="card-head">
             <div>
-              <div class="card-title">Verified Study Timer</div>
-              <div class="card-sub">Student: Priyanshu (JEE Batch A)</div>
+              <div class="card-title">Study Timer</div>
+              <div class="card-sub">Priyanshu • JEE Batch A</div>
             </div>
-            <select id="goalSelect" class="glass-select" title="Daily Goal">
+            <select id="goalSelect" class="clean-select" aria-label="Study goal">
               <option value="180" selected>Goal: 3m (Demo)</option>
               <option value="7200">Goal: 2 Hours</option>
               <option value="14400">Goal: 4 Hours</option>
@@ -424,7 +892,6 @@
             </select>
           </div>
 
-          <!-- Subject Selector -->
           <div class="subject-row" id="subjectRow">
             <button class="subj-btn active" data-subj="Physics">Physics</button>
             <button class="subj-btn" data-subj="Chemistry">Chemistry</button>
@@ -432,192 +899,214 @@
             <button class="subj-btn" data-subj="Revision">Revision</button>
           </div>
 
-          <!-- Animated SVG Focus Ring -->
-          <div class="ring-stage">
-            <svg viewBox="0 0 200 200" width="204" height="204">
-              <circle class="ring-bg" cx="100" cy="100" r="90"></circle>
-              <circle id="ringProgress" class="ring-progress" cx="100" cy="100" r="90"></circle>
-            </svg>
-            <div class="ring-center">
+          <div class="timer-card-inner">
+            <div class="timer-top-row">
               <div id="timerDisplay" class="timer-display">00:00:00</div>
-              <div id="activeSubjLabel" class="timer-meta">Physics • 0% of Goal</div>
-              <div id="faceConfLabel" class="goal-meta">AI Confidence: --</div>
+              <div id="goalPctText" class="goal-pct-text">0% of goal</div>
+            </div>
+            <div class="progress-track">
+              <div id="goalProgressFill" class="progress-fill"></div>
+            </div>
+            <div class="timer-sub-row">
+              <span id="activeSubjLabel">Subject: Physics</span>
+              <span>Counts only verified desk time</span>
             </div>
           </div>
 
           <div class="btn-grid">
-            <button id="startBtn" class="action btn-start">Start Study Session</button>
-            <button id="breakBtn" class="action btn-break" disabled>Take 5-Min Break</button>
-            <button id="proofBtn" class="action btn-proof" disabled>Capture Proof Now</button>
-            <button id="stopBtn" class="action btn-stop" disabled>End Session</button>
+            <button id="startBtn" class="btn btn-primary">Start Session</button>
+            <button id="breakBtn" class="btn btn-amber" disabled>5-Min Break</button>
+            <button id="proofBtn" class="btn btn-secondary" disabled>Take Proof</button>
+            <button id="stopBtn" class="btn btn-danger" disabled>End Session</button>
           </div>
 
-          <div class="metrics-grid">
-            <div class="metric">
-              <div class="label">Focus Score</div>
-              <div id="focusScoreVal" class="val" style="color:var(--green);">100%</div>
+          <div class="kpi-grid-4">
+            <div class="kpi-box">
+              <div class="kpi-label">Focus</div>
+              <div id="focusScoreVal" class="kpi-val" style="color:var(--green);">100%</div>
             </div>
-            <div class="metric">
-              <div class="label">Proofs Captured</div>
-              <div id="proofCountVal" class="val">0</div>
+            <div class="kpi-box">
+              <div class="kpi-label">Proofs</div>
+              <div id="proofCountVal" class="kpi-val">0</div>
             </div>
-            <div class="metric">
-              <div class="label">Alerts Triggered</div>
-              <div id="alertCountVal" class="val" style="color:var(--red);">0</div>
+            <div class="kpi-box">
+              <div class="kpi-label">Alerts</div>
+              <div id="alertCountVal" class="kpi-val" style="color:var(--red);">0</div>
             </div>
-            <div class="metric">
-              <div class="label">Break Left</div>
-              <div id="breakTimeVal" class="val" style="color:var(--amber);">05:00</div>
+            <div class="kpi-box">
+              <div class="kpi-label">Break Left</div>
+              <div id="breakTimeVal" class="kpi-val">05:00</div>
             </div>
           </div>
 
-          <!-- Per-Subject Time Bars -->
-          <div class="subject-bars" id="subjectBarsStudent"></div>
+          <div class="subj-bars" id="subjectBarsStudent"></div>
 
-          <div class="wa-row">
-            <button id="waShareStudentBtn" class="action btn-wa">Share on WhatsApp</button>
-            <button id="copyReportStudentBtn" class="action btn-copy">Copy Report</button>
+          <div class="share-row">
+            <button id="waShareStudentBtn" class="btn btn-wa">Share on WhatsApp</button>
+            <button id="copyReportStudentBtn" class="btn btn-secondary">Copy Report</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ================= PARENT / MENTOR VIEW ================= -->
+    <!-- ==================== PARENT / MENTOR VIEW ==================== -->
     <section id="mentorView" class="view">
-      <div class="stats-row">
-        <div class="metric">
-          <div class="label">Live Status</div>
-          <div id="mentorLiveStatus" class="val" style="color:var(--muted);">IDLE</div>
+      <div class="kpi-grid-4 section-gap">
+        <div class="kpi-box white">
+          <div class="kpi-label">Live Student Status</div>
+          <div id="mentorLiveStatus" class="kpi-val" style="color:var(--muted);">IDLE</div>
         </div>
-        <div class="metric">
-          <div class="label">Verified Study Time</div>
-          <div id="mentorStudyTime" class="val" style="color:var(--cyan);">00:00:00</div>
+        <div class="kpi-box white">
+          <div class="kpi-label">Verified Study Time</div>
+          <div id="mentorStudyTime" class="kpi-val">00:00:00</div>
         </div>
-        <div class="metric">
-          <div class="label">Focus Consistency</div>
-          <div id="mentorFocusScore" class="val" style="color:var(--green);">100%</div>
+        <div class="kpi-box white">
+          <div class="kpi-label">Focus Consistency</div>
+          <div id="mentorFocusScore" class="kpi-val" style="color:var(--green);">100%</div>
         </div>
-        <div class="metric">
-          <div class="label">Alerts / Proofs</div>
-          <div id="mentorAlertProofVal" class="val">0 / 0</div>
+        <div class="kpi-box white">
+          <div class="kpi-label">Alerts / Proofs</div>
+          <div id="mentorAlertProofVal" class="kpi-val">0 / 0</div>
         </div>
       </div>
 
-      <!-- Focus Timeline Chart + Subject Breakdown -->
-      <div class="grid-main" style="margin-bottom: 20px;">
+      <!-- Focus Chart & Subject Report -->
+      <div class="grid-2 section-gap">
         <div class="card">
-          <div class="card-header">
+          <div class="card-head">
             <div>
-              <div class="card-title">Live Focus Timeline Chart</div>
-              <div class="card-sub">Rolling focus % curve with second-by-second presence bars</div>
+              <div class="card-title">Focus Timeline</div>
+              <div class="card-sub">Live focus percentage and presence history</div>
             </div>
-            <button id="sendWarningBtn" class="btn-warn-mentor">Send Live Warning to Student</button>
           </div>
+
           <div class="chart-box">
             <canvas id="focusChart"></canvas>
           </div>
+
           <div class="chart-legend">
-            <span><i class="dot" style="background:var(--cyan);"></i>Focus % Curve</span>
-            <span><i class="dot" style="background:var(--green);"></i>Studying</span>
-            <span><i class="dot" style="background:var(--amber);"></i>Break</span>
-            <span><i class="dot" style="background:var(--red);"></i>Away / Blocked</span>
+            <span><i class="legend-dot" style="background:var(--blue);"></i>Focus %</span>
+            <span><i class="legend-dot" style="background:var(--green);"></i>Studying</span>
+            <span><i class="legend-dot" style="background:var(--amber);"></i>Break</span>
+            <span><i class="legend-dot" style="background:var(--red);"></i>Away</span>
           </div>
+
+          <form id="warningForm" class="warning-form">
+            <input
+              id="warningInput"
+              class="warning-input"
+              type="text"
+              placeholder="Send note/warning to student screen..."
+              value="Please stay at your desk — study session is active."
+            />
+            <button type="submit" class="btn btn-danger" style="min-height:40px;white-space:nowrap;">Send Ping</button>
+          </form>
         </div>
 
         <div class="card">
-          <div class="card-header">
+          <div class="card-head">
             <div>
-              <div class="card-title">Subject Distribution &amp; Report</div>
-              <div class="card-sub">Verified self-study hours split by subject</div>
+              <div class="card-title">Subject Breakdown</div>
+              <div class="card-sub">Verified time logged per subject</div>
             </div>
           </div>
-          <div class="subject-bars" id="subjectBarsMentor"></div>
-          <div class="wa-row" style="margin-top: 18px;">
-            <button id="waShareMentorBtn" class="action btn-wa">WhatsApp Report</button>
-            <button id="copyReportMentorBtn" class="action btn-copy">Copy Summary</button>
+          <div class="subj-bars" id="subjectBarsMentor" style="margin-top:4px;"></div>
+
+          <div class="share-row" style="margin-top:18px;">
+            <button id="waShareMentorBtn" class="btn btn-wa">WhatsApp Report</button>
+            <button id="copyReportMentorBtn" class="btn btn-secondary">Copy Summary</button>
           </div>
-          <p class="note">
-            Report automatically includes date, verified study duration, focus score, subject breakdown, proof count, and absence alerts.
-          </p>
         </div>
       </div>
 
-      <!-- Coaching Batch Grid -->
-      <div class="card" style="margin-bottom: 20px;">
-        <div class="card-header">
+      <!-- Coaching Batch Overview -->
+      <div class="card section-gap">
+        <div class="card-head">
           <div>
-            <div class="card-title">Coaching Batch Overview (Live Grid)</div>
-            <div class="card-sub">JEE Target Batch — Filter students by real-time status</div>
+            <div class="card-title">Batch Overview — JEE Batch A</div>
+            <div class="card-sub">Live status of students in this batch</div>
           </div>
-          <div class="filter-pills" id="batchFilters">
+          <div class="filter-row" id="batchFilters">
             <button class="filter-btn active" data-filter="ALL">All (4)</button>
             <button class="filter-btn" data-filter="STUDYING">Studying</button>
-            <button class="filter-btn" data-filter="BREAK">On Break</button>
+            <button class="filter-btn" data-filter="BREAK">Break</button>
             <button class="filter-btn" data-filter="AWAY">Away</button>
           </div>
         </div>
 
         <div class="batch-grid" id="batchGrid">
           <div class="student-tile live-user" id="liveUserTile" data-status="IDLE">
-            <div class="student-name">Priyanshu (Live Demo)</div>
+            <div class="student-name">Priyanshu (This Device)</div>
             <div class="student-meta"><span id="tileSubj">Physics</span> • <span id="tileStudyTime">00:00:00</span></div>
-            <span id="tileStatusPill" class="pill">IDLE</span>
+            <span id="tileStatusTag" class="tag">IDLE</span>
           </div>
           <div class="student-tile" data-status="STUDYING">
             <div class="student-name">Aarav Sharma</div>
             <div class="student-meta">Physics • 02:14:30</div>
-            <span class="pill green">STUDYING</span>
+            <span class="tag green">STUDYING</span>
           </div>
           <div class="student-tile" data-status="BREAK">
             <div class="student-name">Diya Verma</div>
             <div class="student-meta">Chemistry • 01:45:10</div>
-            <span class="pill amber">BREAK (3m)</span>
+            <span class="tag amber">BREAK (3m)</span>
           </div>
           <div class="student-tile" data-status="AWAY">
             <div class="student-name">Rohan Singh</div>
             <div class="student-meta">Maths • 00:52:00</div>
-            <span class="pill red">AWAY — ALERTED</span>
+            <span class="tag red">AWAY</span>
           </div>
         </div>
       </div>
 
-      <!-- Alert Log & Proof Gallery -->
+      <!-- Logs & Proofs -->
       <div class="grid-equal">
         <div class="card">
-          <div class="card-header">
-            <div class="card-title">Live Alert &amp; Activity Log</div>
-            <span class="card-sub">Auto-synced</span>
+          <div class="card-head">
+            <div class="card-title">Activity &amp; Alert Log</div>
+            <span class="card-sub">Newest first</span>
           </div>
           <div id="logList" class="log-list">
-            <div class="empty-msg">No session activity yet. Start a study session in the Student Desk tab.</div>
+            <div class="empty-msg">No activity logged yet. Start a session in Study Desk.</div>
           </div>
         </div>
 
         <div class="card">
-          <div class="card-header">
-            <div class="card-title">Periodic Study Proof Gallery</div>
-            <span id="galleryIntervalLabel" class="card-sub">Every 15 sec (Demo)</span>
+          <div class="card-head">
+            <div class="card-title">Study Proof Snapshots</div>
+            <span id="galleryIntervalLabel" class="card-sub">Every 15s (Demo)</span>
           </div>
           <div id="proofGrid" class="proof-grid">
-            <div class="empty-msg">Watermarked study proof snapshots will appear here automatically.</div>
+            <div class="empty-msg">Watermarked study snapshots will appear here automatically.</div>
           </div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Hidden canvases for brightness check & compressed JPEG proofs -->
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-nav" aria-label="Main navigation">
+    <button class="mnav-btn active" data-tab="student">Study Desk</button>
+    <button class="mnav-btn" data-tab="mentor">
+      Parent / Mentor
+      <span class="badge alertBadge">0</span>
+    </button>
+  </nav>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- Hidden canvases -->
   <canvas id="analysisCanvas" width="64" height="48" style="display:none;"></canvas>
   <canvas id="proofCanvas" width="360" height="270" style="display:none;"></canvas>
 
   <script type="module">
-    // ==================== STATE & CONFIG ====================
+    // ==================== STATE ====================
     let config = { proofIntervalSec: 15, awayThresholdSec: 5 };
     let dailyGoalSec = 180;
     let activeSubject = 'Physics';
     const subjectTimes = { Physics: 0, Chemistry: 0, Maths: 0, Revision: 0 };
 
     let stream = null;
+    let wakeLock = null;
     let tickHandle = null;
     let rafHandle = null;
     let isRunning = false;
@@ -634,14 +1123,13 @@
     let currentStatus = 'IDLE';
     let currentBatchFilter = 'ALL';
 
-    // Focus chart history: array of { pct: 0-100, status: 'STUDYING'|'BREAK'|'AWAY' }
     const focusHistory = [];
 
-    // AI Face Detection state
+    // Vision state
     let faceDetector = null;
-    let aiMode = 'loading'; // 'mediapipe' | 'fallback'
+    let visionMode = 'loading';
     let lastDetectTs = 0;
-    let latestFace = { present: false, confidence: 0, lookingAway: false, box: null, keypoints: [] };
+    let latestFace = { present: false, lookingAway: false };
     let baselineSkinRatio = 0;
     let prevGrayFrame = null;
     let staticFrameStreak = 0;
@@ -654,18 +1142,52 @@
     const aCtx = aCanvas.getContext('2d', { willReadFrequently: true });
     const pCanvas = document.getElementById('proofCanvas');
     const pCtx = pCanvas.getContext('2d');
-    const ringEl = document.getElementById('ringProgress');
-    const RING_CIRCUMFERENCE = 2 * Math.PI * 90;
 
-    // ==================== LOAD MEDIAPIPE AI ENGINE ====================
-    async function initMediaPipeAI() {
-      const chip = document.getElementById('aiEngineChip');
+    // ==================== TOAST ====================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    // ==================== SCREEN WAKE LOCK (PHONE & TABLET) ====================
+    async function requestWakeLock() {
+      if (!('wakeLock' in navigator)) return;
+      try {
+        wakeLock = await navigator.wakeLock.request('screen');
+        document.getElementById('wakeLockText').textContent = 'Screen awake: Active';
+        wakeLock.addEventListener('release', () => {
+          document.getElementById('wakeLockText').textContent = 'Screen lock: Normal';
+        });
+      } catch {}
+    }
+
+    async function releaseWakeLock() {
+      if (wakeLock) {
+        try { await wakeLock.release(); } catch {}
+        wakeLock = null;
+      }
+      document.getElementById('wakeLockText').textContent = 'Screen lock: Normal';
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && isRunning) {
+        requestWakeLock();
+      }
+    });
+
+    // ==================== LOAD FACE DETECTOR ====================
+    async function initDetector() {
+      const dot = document.getElementById('engineDot');
+      const txt = document.getElementById('engineText');
       try {
         const visionMod = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
         const fileset = await visionMod.FilesetResolver.forVisionTasks(
           'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
         );
-
         const modelUrl = 'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite';
         try {
           faceDetector = await visionMod.FaceDetector.createFromOptions(fileset, {
@@ -680,17 +1202,16 @@
             minDetectionConfidence: 0.48
           });
         }
-
-        aiMode = 'mediapipe';
-        chip.textContent = 'AI Vision: MediaPipe Active';
-        chip.classList.remove('warn');
-      } catch (err) {
-        aiMode = 'fallback';
-        chip.textContent = 'AI Vision: Offline Sensor Mode';
-        chip.classList.add('warn');
+        visionMode = 'mediapipe';
+        dot.classList.add('ready');
+        txt.textContent = 'Face check ready';
+      } catch {
+        visionMode = 'fallback';
+        dot.classList.add('ready');
+        txt.textContent = 'Local sensor ready';
       }
     }
-    initMediaPipeAI();
+    initDetector();
 
     // ==================== HELPERS ====================
     const formatTime = (sec) => {
@@ -706,7 +1227,7 @@
       return `${m}:${s}`;
     };
 
-    function playTone(freq = 860, dur = 0.22) {
+    function playTone(freq = 780, dur = 0.2) {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         const osc = ctx.createOscillator();
@@ -721,15 +1242,15 @@
       } catch {}
     }
 
-    // ==================== RENDER SUBJECT BARS ====================
+    // ==================== UI RENDERERS ====================
     function renderSubjectBars() {
       const total = Math.max(1, verifiedSec);
       const html = Object.entries(subjectTimes).map(([subj, secs]) => {
         const pct = verifiedSec > 0 ? Math.round((secs / total) * 100) : 0;
         return `
-          <div class="sbar-item">
-            <div class="sbar-head">
-              <span><strong>${subj}</strong> ${subj === activeSubject && isRunning ? '(Active)' : ''}</span>
+          <div class="sbar-row">
+            <div class="sbar-top">
+              <span><strong>${subj}</strong></span>
               <span>${formatTime(secs)} (${pct}%)</span>
             </div>
             <div class="sbar-track"><div class="sbar-fill" style="width:${pct}%"></div></div>
@@ -740,22 +1261,19 @@
       document.getElementById('subjectBarsMentor').innerHTML = html;
     }
 
-    // ==================== FOCUS RING ====================
-    function updateRing() {
-      const progress = Math.min(1, verifiedSec / dailyGoalSec);
-      const offset = RING_CIRCUMFERENCE * (1 - progress);
-      ringEl.style.strokeDashoffset = offset.toFixed(2);
+    function updateProgressUI() {
+      const pct = Math.min(100, Math.round((verifiedSec / dailyGoalSec) * 100));
+      const fill = document.getElementById('goalProgressFill');
+      fill.style.width = `${pct}%`;
+      fill.className = 'progress-fill';
+      if (currentStatus === 'STUDYING') fill.classList.add('green');
+      else if (currentStatus === 'BREAK') fill.classList.add('amber');
+      else if (currentStatus === 'AWAY') fill.classList.add('red');
 
-      if (currentStatus === 'AWAY') ringEl.style.stroke = 'var(--red)';
-      else if (currentStatus === 'BREAK') ringEl.style.stroke = 'var(--amber)';
-      else if (currentStatus === 'STUDYING') ringEl.style.stroke = 'var(--green)';
-      else ringEl.style.stroke = 'var(--cyan)';
-
-      const goalPct = Math.min(100, Math.round(progress * 100));
-      document.getElementById('activeSubjLabel').textContent = `${activeSubject} • ${goalPct}% of Goal`;
+      document.getElementById('goalPctText').textContent = `${pct}% of goal`;
+      document.getElementById('activeSubjLabel').textContent = `Subject: ${activeSubject}`;
     }
 
-    // ==================== FOCUS TIMELINE CHART ====================
     function drawFocusChart() {
       const canvas = document.getElementById('focusChart');
       const rect = canvas.getBoundingClientRect();
@@ -769,16 +1287,15 @@
 
       const W = rect.width;
       const H = rect.height;
-      const padL = 34, padR = 14, padT = 16, padB = 26;
+      const padL = 34, padR = 12, padT = 14, padB = 24;
       const plotW = W - padL - padR;
       const plotH = H - padT - padB;
 
       ctx.clearRect(0, 0, W, H);
 
-      // Grid lines
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
-      ctx.fillStyle = '#64748b';
-      ctx.font = '10px Segoe UI, sans-serif';
+      ctx.strokeStyle = '#e5e7eb';
+      ctx.fillStyle = '#6b7280';
+      ctx.font = '10px -apple-system, sans-serif';
       [0, 50, 100].forEach(val => {
         const y = padT + plotH - (val / 100) * plotH;
         ctx.beginPath();
@@ -789,31 +1306,25 @@
       });
 
       if (focusHistory.length === 0) {
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '12px Segoe UI, sans-serif';
+        ctx.fillStyle = '#6b7280';
+        ctx.font = '12px -apple-system, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('Start a study session to plot live focus analytics', W / 2, H / 2);
+        ctx.fillText('Start a session to record live focus data', W / 2, H / 2);
         return;
       }
 
       const data = focusHistory.slice(-60);
       const barW = Math.max(3, plotW / Math.max(data.length, 20));
 
-      // State status strip at bottom
       data.forEach((pt, i) => {
         const x = padL + (i / Math.max(1, data.length - 1)) * (plotW - barW);
         ctx.fillStyle = pt.status === 'STUDYING'
-          ? 'rgba(16, 185, 129, 0.45)'
+          ? '#15803d'
           : pt.status === 'BREAK'
-            ? 'rgba(245, 158, 11, 0.5)'
-            : 'rgba(244, 63, 94, 0.6)';
-        ctx.fillRect(x, padT + plotH + 5, Math.max(2, barW - 1), 10);
+            ? '#d97706'
+            : '#be123c';
+        ctx.fillRect(x, padT + plotH + 6, Math.max(2, barW - 1), 8);
       });
-
-      // Area fill under focus % curve
-      const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
-      grad.addColorStop(0, 'rgba(34, 211, 238, 0.32)');
-      grad.addColorStop(1, 'rgba(34, 211, 238, 0.0)');
 
       ctx.beginPath();
       data.forEach((pt, i) => {
@@ -822,22 +1333,21 @@
         if (i === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       });
-      ctx.strokeStyle = '#22d3ee';
-      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = '#2563eb';
+      ctx.lineWidth = 2;
       ctx.stroke();
 
-      // Fill area
       if (data.length > 1) {
         ctx.lineTo(padL + plotW, padT + plotH);
         ctx.lineTo(padL, padT + plotH);
         ctx.closePath();
-        ctx.fillStyle = grad;
+        ctx.fillStyle = 'rgba(37, 99, 235, 0.08)';
         ctx.fill();
       }
     }
 
-    // ==================== CONTINUOUS AI VISUAL LOOP ====================
-    function aiVisualLoop() {
+    // ==================== CAMERA DETECTION LOOP ====================
+    function detectionLoop() {
       if (!isRunning) return;
 
       if (video.readyState >= 2 && video.videoWidth > 0) {
@@ -847,7 +1357,7 @@
         }
         hudCtx.clearRect(0, 0, hudCanvas.width, hudCanvas.height);
 
-        if (aiMode === 'mediapipe' && faceDetector && !isOnBreak) {
+        if (visionMode === 'mediapipe' && faceDetector && !isOnBreak) {
           const nowMs = Math.max(lastDetectTs + 1, Math.round(performance.now()));
           lastDetectTs = nowMs;
           try {
@@ -855,67 +1365,42 @@
             if (result.detections && result.detections.length > 0) {
               const det = result.detections[0];
               const box = det.boundingBox;
-              const conf = det.categories?.[0]?.score ?? 0.8;
               const kps = det.keypoints || [];
-
-              // Subtle side-gaze check using eyes (0,1) and nose (2)
               let lookingAway = false;
+
               if (kps.length >= 3) {
                 const eyeSpan = Math.abs(kps[0].x - kps[1].x);
                 const eyeMidX = (kps[0].x + kps[1].x) / 2;
                 const noseShift = Math.abs(kps[2].x - eyeMidX);
-                if (eyeSpan > 0.02 && noseShift / eyeSpan > 0.58) {
-                  lookingAway = true;
-                }
+                if (eyeSpan > 0.02 && noseShift / eyeSpan > 0.58) lookingAway = true;
               }
 
-              latestFace = { present: true, confidence: conf, lookingAway, box, keypoints: kps };
-              drawFuturisticFaceHUD(box, kps, lookingAway);
+              latestFace = { present: true, lookingAway };
+              drawMinimalFocusBox(box, lookingAway);
             } else {
-              latestFace = { present: false, confidence: 0, lookingAway: false, box: null, keypoints: [] };
+              latestFace = { present: false, lookingAway: false };
             }
           } catch {}
         }
       }
 
-      rafHandle = requestAnimationFrame(aiVisualLoop);
+      rafHandle = requestAnimationFrame(detectionLoop);
     }
 
-    function drawFuturisticFaceHUD(box, keypoints, lookingAway) {
+    function drawMinimalFocusBox(box, lookingAway) {
       const { originX: x, originY: y, width: w, height: h } = box;
-      const color = lookingAway ? '#f59e0b' : '#10b981';
-      const corner = Math.min(w, h) * 0.22;
-
-      hudCtx.strokeStyle = color;
-      hudCtx.lineWidth = 3;
-      hudCtx.shadowColor = color;
-      hudCtx.shadowBlur = 10;
-
-      // 4 futuristic corner brackets
+      const corner = Math.min(w, h) * 0.18;
+      hudCtx.strokeStyle = lookingAway ? '#f59e0b' : '#22c55e';
+      hudCtx.lineWidth = 2.5;
       hudCtx.beginPath();
-      // Top-left
       hudCtx.moveTo(x, y + corner); hudCtx.lineTo(x, y); hudCtx.lineTo(x + corner, y);
-      // Top-right
       hudCtx.moveTo(x + w - corner, y); hudCtx.lineTo(x + w, y); hudCtx.lineTo(x + w, y + corner);
-      // Bottom-right
       hudCtx.moveTo(x + w, y + h - corner); hudCtx.lineTo(x + w, y + h); hudCtx.lineTo(x + w - corner, y + h);
-      // Bottom-left
       hudCtx.moveTo(x + corner, y + h); hudCtx.lineTo(x, y + h); hudCtx.lineTo(x, y + h - corner);
       hudCtx.stroke();
-
-      // Subtle facial keypoints
-      hudCtx.fillStyle = '#22d3ee';
-      hudCtx.shadowBlur = 6;
-      keypoints.slice(0, 4).forEach(kp => {
-        hudCtx.beginPath();
-        hudCtx.arc(kp.x * hudCanvas.width, kp.y * hudCanvas.height, 3, 0, Math.PI * 2);
-        hudCtx.fill();
-      });
-      hudCtx.shadowBlur = 0;
     }
 
-    // ==================== LIGHTWEIGHT FRAME ANALYSIS (DARKNESS + SPOOF + FALLBACK) ====================
-    function analyzeFramePixels() {
+    function analyzePixels() {
       aCtx.drawImage(video, 0, 0, 64, 48);
       const data = aCtx.getImageData(0, 0, 64, 48).data;
 
@@ -953,7 +1438,7 @@
       };
     }
 
-    // ==================== 1-SECOND MONITORING TICK ====================
+    // ==================== 1-SECOND TICK ====================
     function onTick() {
       if (!isRunning) return;
 
@@ -971,39 +1456,34 @@
       }
 
       totalTrackedSec++;
-      const px = analyzeFramePixels();
+      const px = analyzePixels();
       let issueReason = null;
 
-      // 1. Blocked / Dark Lens Check
       if (px.avgBrightness < 22) {
-        issueReason = 'Camera lens blocked or pitch dark';
+        issueReason = 'Camera lens blocked or room too dark';
         staticFrameStreak = 0;
-      } else if (aiMode === 'mediapipe' && faceDetector) {
-        // 2. Real MediaPipe Face Check
+      } else if (visionMode === 'mediapipe' && faceDetector) {
         if (!latestFace.present) {
-          issueReason = 'No face detected in front of desk';
+          issueReason = 'Student not detected at desk';
           staticFrameStreak = 0;
         } else {
-          // 3. Frozen / Static Photo Anti-Spoof Check
           if (px.motionDiff < 0.35) staticFrameStreak++;
           else staticFrameStreak = 0;
 
           if (staticFrameStreak >= 18) {
-            issueReason = 'Static frozen frame detected (possible photo spoof)';
+            issueReason = 'Static image detected (no natural movement)';
           }
         }
       } else {
-        // Fallback Mode if MediaPipe CDN blocked
         if (baselineSkinRatio > 0.03 && px.skinRatio < baselineSkinRatio * 0.32) {
-          issueReason = 'Student left the study desk';
+          issueReason = 'Student stepped away from desk';
         }
       }
 
       if (issueReason) {
         awayStreak++;
-        document.getElementById('awayCounterText').textContent = `Away: ${awayStreak}s / ${config.awayThresholdSec}s`;
-        document.getElementById('faceConfLabel').textContent = 'AI Confidence: 0%';
-        setStatus('AWAY', `Warning: ${issueReason}`);
+        document.getElementById('awayChip').textContent = `Away: ${awayStreak}s / ${config.awayThresholdSec}s`;
+        setStatus('AWAY', issueReason);
 
         if (awayStreak >= config.awayThresholdSec && !alertSentForCurrentAbsence) {
           alertSentForCurrentAbsence = true;
@@ -1017,25 +1497,21 @@
         subjectTimes[activeSubject]++;
         secondsSinceLastProof++;
 
-        const confPct = aiMode === 'mediapipe' ? Math.round(latestFace.confidence * 100) : 92;
-        document.getElementById('faceConfLabel').textContent = `AI Confidence: ${confPct}%`;
-        document.getElementById('awayCounterText').textContent = 'Away: 0s';
-
-        const statusNote = latestFace.lookingAway
-          ? 'Face detected — looking sideways (stay focused)'
-          : `AI Verified • Studying ${activeSubject}`;
-        setStatus('STUDYING', statusNote);
+        document.getElementById('awayChip').textContent = 'Away: 0s';
+        const note = latestFace.lookingAway
+          ? 'Present — looking away from desk'
+          : `Verified at desk (${activeSubject})`;
+        setStatus('STUDYING', note);
 
         const remainingProof = Math.max(0, config.proofIntervalSec - secondsSinceLastProof);
-        document.getElementById('nextProofPill').textContent = `Next proof: ${formatMMSS(remainingProof)}`;
+        document.getElementById('nextProofChip').textContent = `Next proof: ${formatMMSS(remainingProof)}`;
 
         if (secondsSinceLastProof >= config.proofIntervalSec) {
           secondsSinceLastProof = 0;
-          captureProof('Auto Proof');
+          captureProof('Auto');
         }
       }
 
-      // Sync UI metrics
       const formatted = formatTime(verifiedSec);
       const focusPct = totalTrackedSec > 0 ? Math.round((verifiedSec / totalTrackedSec) * 100) : 100;
 
@@ -1047,25 +1523,28 @@
       document.getElementById('mentorFocusScore').textContent = `${focusPct}%`;
 
       focusHistory.push({ pct: focusPct, status: currentStatus });
-      updateRing();
+      updateProgressUI();
       renderSubjectBars();
       drawFocusChart();
     }
 
-    // ==================== SESSION CONTROLS ====================
+    // ==================== CONTROLS ====================
     async function startSession() {
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 }, audio: false });
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+          audio: false
+        });
         video.srcObject = stream;
         await video.play();
       } catch {
-        alert('Camera permission required hai. Chrome mein camera Allow karein.');
+        showToast('Camera permission needed. Allow front camera access in browser settings.');
         return;
       }
 
+      await requestWakeLock();
+
       document.getElementById('camPlaceholder').style.display = 'none';
-      document.getElementById('camStateText').textContent = 'LIVE LOCAL AI';
-      document.getElementById('camStateText').className = 'pill green';
       document.getElementById('startBtn').disabled = true;
       document.getElementById('breakBtn').disabled = false;
       document.getElementById('proofBtn').disabled = false;
@@ -1079,17 +1558,19 @@
       alertSentForCurrentAbsence = false;
 
       setTimeout(() => {
-        const sample = analyzeFramePixels();
+        const sample = analyzePixels();
         baselineSkinRatio = sample.skinRatio;
-      }, 650);
+      }, 700);
 
-      setStatus('STUDYING', `AI Monitoring active (${activeSubject})`);
-      addLog(`Study session started — Subject: ${activeSubject} (${aiMode === 'mediapipe' ? 'MediaPipe AI' : 'Sensor Mode'}).`, 'info');
-      aiVisualLoop();
+      setStatus('STUDYING', `Monitoring active (${activeSubject})`);
+      addLog(`Started study session (${activeSubject}).`, 'info');
+      showToast('Study session started');
+
+      detectionLoop();
       tickHandle = setInterval(onTick, 1000);
     }
 
-    function stopSession() {
+    async function stopSession() {
       isRunning = false;
       isOnBreak = false;
       clearInterval(tickHandle);
@@ -1101,21 +1582,22 @@
         stream = null;
       }
       video.srcObject = null;
+      await releaseWakeLock();
+
       document.getElementById('camPlaceholder').style.display = 'flex';
-      document.getElementById('camStateText').textContent = 'CAMERA OFF';
-      document.getElementById('camStateText').className = 'pill';
       document.getElementById('startBtn').disabled = false;
       document.getElementById('breakBtn').disabled = true;
-      document.getElementById('breakBtn').textContent = 'Take 5-Min Break';
+      document.getElementById('breakBtn').textContent = '5-Min Break';
       document.getElementById('proofBtn').disabled = true;
       document.getElementById('stopBtn').disabled = true;
       document.getElementById('studentAlertBox').classList.remove('show');
-      document.getElementById('nextProofPill').textContent = 'Next proof: --';
-      document.getElementById('faceConfLabel').textContent = 'AI Confidence: --';
+      document.getElementById('nextProofChip').textContent = 'Next proof: --';
+      document.getElementById('awayChip').textContent = 'Away: 0s';
 
       setStatus('IDLE', 'Session ended');
-      updateRing();
-      addLog(`Session ended. Verified self-study: ${formatTime(verifiedSec)}.`, 'info');
+      updateProgressUI();
+      addLog(`Session ended. Total verified time: ${formatTime(verifiedSec)}.`, 'info');
+      showToast('Session ended');
     }
 
     function toggleBreak() {
@@ -1123,53 +1605,69 @@
       isOnBreak = !isOnBreak;
       const btn = document.getElementById('breakBtn');
       if (isOnBreak) {
-        btn.textContent = 'Resume Studying';
+        btn.textContent = 'Resume Study';
         awayStreak = 0;
         alertSentForCurrentAbsence = false;
         hudCtx.clearRect(0, 0, hudCanvas.width, hudCanvas.height);
         document.getElementById('studentAlertBox').classList.remove('show');
-        setStatus('BREAK', 'Scheduled break — alerts paused');
+        setStatus('BREAK', 'On scheduled break — alerts paused');
         addLog('Student started a 5-min break.', 'warn');
       } else {
-        btn.textContent = 'Take 5-Min Break';
-        setStatus('STUDYING', `Break ended — resumed ${activeSubject}`);
-        addLog(`Student resumed studying (${activeSubject}).`, 'info');
+        btn.textContent = '5-Min Break';
+        setStatus('STUDYING', `Resumed ${activeSubject}`);
+        addLog(`Student resumed ${activeSubject}.`, 'info');
       }
-      updateRing();
+      updateProgressUI();
     }
 
     function triggerMentorAlert(reason) {
       alertCount++;
       unreadAlerts++;
-      playTone(880, 0.25);
+      playTone(840, 0.24);
 
       document.getElementById('alertCountVal').textContent = alertCount;
       document.getElementById('mentorAlertProofVal').textContent = `${alertCount} / ${proofCount}`;
-      updateBadge();
+      updateBadges();
 
       const box = document.getElementById('studentAlertBox');
-      box.textContent = `ALERT SENT TO MENTOR / PARENT: ${reason} (${config.awayThresholdSec}s exceeded). Study timer paused.`;
+      box.textContent = `Reported to Parent/Mentor: ${reason} (${config.awayThresholdSec}s). Study timer paused.`;
       box.classList.add('show');
 
-      addLog(`ALERT: ${reason} — Timer auto-paused.`, 'danger');
+      addLog(`ALERT: ${reason} — study timer paused.`, 'danger');
     }
 
+    // Center-cropped 4:3 proof capture (prevents stretching on portrait phones)
     function captureProof(tag) {
       if (!isRunning || video.readyState < 2) return;
 
+      const vw = video.videoWidth || 640;
+      const vh = video.videoHeight || 480;
+      const targetRatio = 4 / 3;
+      const srcRatio = vw / vh;
+      let sx = 0, sy = 0, sw = vw, sh = vh;
+
+      if (srcRatio > targetRatio) {
+        sw = vh * targetRatio;
+        sx = (vw - sw) / 2;
+      } else {
+        sh = vw / targetRatio;
+        sy = (vh - sh) / 2;
+      }
+
       pCtx.save();
+      pCtx.translate(360, 0);
       pCtx.scale(-1, 1);
-      pCtx.drawImage(video, -360, 0, 360, 270);
+      pCtx.drawImage(video, sx, sy, sw, sh, 0, 0, 360, 270);
       pCtx.restore();
 
       const now = new Date().toLocaleTimeString('en-IN', { hour12: true });
-      pCtx.fillStyle = 'rgba(4, 7, 17, 0.82)';
-      pCtx.fillRect(0, 238, 360, 32);
-      pCtx.fillStyle = '#22d3ee';
-      pCtx.font = 'bold 12px Segoe UI, sans-serif';
-      pCtx.fillText(`CRYPTON AI • ${activeSubject.toUpperCase()} • ${now}`, 10, 258);
+      pCtx.fillStyle = 'rgba(17, 24, 39, 0.82)';
+      pCtx.fillRect(0, 240, 360, 30);
+      pCtx.fillStyle = '#ffffff';
+      pCtx.font = '600 12px -apple-system, sans-serif';
+      pCtx.fillText(`CRYPTON VERIFIED  •  ${activeSubject.toUpperCase()}  •  ${now}`, 10, 259);
 
-      const dataUrl = pCanvas.toDataURL('image/jpeg', 0.65);
+      const dataUrl = pCanvas.toDataURL('image/jpeg', 0.68);
       const sizeKB = Math.round((dataUrl.length * 3) / 4 / 1024);
 
       proofCount++;
@@ -1187,43 +1685,44 @@
       `;
       grid.prepend(card);
 
-      addLog(`${tag} proof captured (${activeSubject}, ${sizeKB} KB) for Mentor Dashboard.`, 'info');
+      addLog(`${tag} proof snapshot saved (${activeSubject}, ${sizeKB} KB).`, 'info');
+      if (tag === 'Manual') showToast('Proof snapshot saved');
     }
 
     function setStatus(status, detail) {
       currentStatus = status;
       const wrap = document.getElementById('camWrap');
-      const pill = document.getElementById('livePill');
+      const liveTag = document.getElementById('liveTag');
+      const tileTag = document.getElementById('tileStatusTag');
       const mentorStatus = document.getElementById('mentorLiveStatus');
-      const tilePill = document.getElementById('tileStatusPill');
       const liveTile = document.getElementById('liveUserTile');
 
       wrap.className = 'cam-wrap';
-      pill.className = 'pill';
-      tilePill.className = 'pill';
+      liveTag.className = 'tag';
+      tileTag.className = 'tag';
       liveTile.dataset.status = status;
 
       if (status === 'STUDYING') {
         wrap.classList.add('status-studying');
-        pill.classList.add('green');
-        tilePill.classList.add('green');
+        liveTag.classList.add('green');
+        tileTag.classList.add('green');
         mentorStatus.style.color = 'var(--green)';
       } else if (status === 'BREAK') {
         wrap.classList.add('status-break');
-        pill.classList.add('amber');
-        tilePill.classList.add('amber');
+        liveTag.classList.add('amber');
+        tileTag.classList.add('amber');
         mentorStatus.style.color = 'var(--amber)';
       } else if (status === 'AWAY') {
         wrap.classList.add('status-away');
-        pill.classList.add('red');
-        tilePill.classList.add('red');
+        liveTag.classList.add('red');
+        tileTag.classList.add('red');
         mentorStatus.style.color = 'var(--red)';
       } else {
         mentorStatus.style.color = 'var(--muted)';
       }
 
-      pill.textContent = status;
-      tilePill.textContent = status;
+      liveTag.textContent = status;
+      tileTag.textContent = status;
       mentorStatus.textContent = status;
       document.getElementById('visionDetail').textContent = detail;
       applyBatchFilter(currentBatchFilter);
@@ -1239,91 +1738,83 @@
       list.prepend(div);
     }
 
-    function updateBadge() {
-      const badge = document.getElementById('alertBadge');
-      badge.textContent = unreadAlerts;
-      badge.classList.toggle('show', unreadAlerts > 0);
+    function updateBadges() {
+      document.querySelectorAll('.alertBadge').forEach(el => {
+        el.textContent = unreadAlerts;
+        el.classList.toggle('show', unreadAlerts > 0);
+      });
     }
 
-    // ==================== WHATSAPP STUDY REPORT ====================
+    // ==================== WHATSAPP REPORT ====================
     function buildReportText() {
       const today = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
       const focusPct = totalTrackedSec > 0 ? Math.round((verifiedSec / totalTrackedSec) * 100) : 100;
       const subjectsLine = Object.entries(subjectTimes)
         .filter(([, s]) => s > 0)
-        .map(([k, s]) => `• ${k}: ${formatTime(s)}`)
-        .join('\n') || `• ${activeSubject}: 00:00:00`;
+        .map(([k, s]) => `- ${k}: ${formatTime(s)}`)
+        .join('\n') || `- ${activeSubject}: 00:00:00`;
 
       return [
-        `*CRYPTON — Verified Self-Study Report*`,
+        `*Crypton — Daily Self-Study Report*`,
         `Date: ${today}`,
         `Student: Priyanshu (JEE Batch A)`,
         `Verified Study Time: *${formatTime(verifiedSec)}*`,
         `Focus Score: *${focusPct}%*`,
-        `Proofs Captured: ${proofCount} | Alerts: ${alertCount}`,
+        `Proofs Logged: ${proofCount} | Alerts: ${alertCount}`,
         ``,
-        `*Subject Breakdown:*`,
-        subjectsLine,
-        ``,
-        `Verified via Crypton On-Device AI Monitor`
+        `*Subjects:*`,
+        subjectsLine
       ].join('\n');
     }
 
     function shareWhatsApp() {
-      const text = encodeURIComponent(buildReportText());
-      window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener');
+      window.open(`https://wa.me/?text=${encodeURIComponent(buildReportText())}`, '_blank', 'noopener');
     }
 
-    async function copyReport(btn) {
+    async function copyReport() {
       try {
         await navigator.clipboard.writeText(buildReportText());
-        const old = btn.textContent;
-        btn.textContent = 'Copied!';
-        setTimeout(() => { btn.textContent = old; }, 1600);
+        showToast('Study report copied');
       } catch {
-        alert(buildReportText());
+        showToast('Copy failed — use WhatsApp button');
       }
     }
 
-    // ==================== BATCH FILTER & MENTOR PING ====================
-    function applyBatchFilter(filter) {
-      currentBatchFilter = filter;
-      document.querySelectorAll('#batchGrid .student-tile').forEach(tile => {
-        const match = filter === 'ALL' || tile.dataset.status === filter;
-        tile.classList.toggle('hidden', !match);
+    // ==================== NAVIGATION & EVENTS ====================
+    function switchTab(tab) {
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
       });
+      document.getElementById('studentView').classList.toggle('active', tab === 'student');
+      document.getElementById('mentorView').classList.toggle('active', tab === 'mentor');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (tab === 'mentor') {
+        unreadAlerts = 0;
+        updateBadges();
+        requestAnimationFrame(drawFocusChart);
+      }
     }
 
-    // ==================== EVENT LISTENERS ====================
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const tab = btn.dataset.tab;
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById('studentView').classList.toggle('active', tab === 'student');
-        document.getElementById('mentorView').classList.toggle('active', tab === 'mentor');
-        if (tab === 'mentor') {
-          unreadAlerts = 0;
-          updateBadge();
-          requestAnimationFrame(drawFocusChart);
-        }
-      });
+    document.querySelectorAll('[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
     document.getElementById('modeSelect').addEventListener('change', (e) => {
       if (e.target.value === 'demo') {
         config = { proofIntervalSec: 15, awayThresholdSec: 5 };
-        document.getElementById('galleryIntervalLabel').textContent = 'Every 15 sec (Demo)';
+        document.getElementById('galleryIntervalLabel').textContent = 'Every 15s (Demo)';
       } else {
         config = { proofIntervalSec: 1800, awayThresholdSec: 120 };
-        document.getElementById('galleryIntervalLabel').textContent = 'Every 30 min (Real)';
+        document.getElementById('galleryIntervalLabel').textContent = 'Every 30m (Real)';
       }
       secondsSinceLastProof = 0;
+      showToast(e.target.value === 'demo' ? 'Demo timing active (15s / 5s)' : 'Real timing active (30m / 2m)');
     });
 
     document.getElementById('goalSelect').addEventListener('change', (e) => {
       dailyGoalSec = Number(e.target.value);
-      updateRing();
+      updateProgressUI();
     });
 
     document.querySelectorAll('.subj-btn').forEach(btn => {
@@ -1332,11 +1823,18 @@
         btn.classList.add('active');
         activeSubject = btn.dataset.subj;
         document.getElementById('tileSubj').textContent = activeSubject;
-        updateRing();
+        updateProgressUI();
         renderSubjectBars();
-        if (isRunning) addLog(`Switched study subject to ${activeSubject}.`, 'info');
+        if (isRunning) addLog(`Switched subject to ${activeSubject}.`, 'info');
       });
     });
+
+    function applyBatchFilter(filter) {
+      currentBatchFilter = filter;
+      document.querySelectorAll('#batchGrid .student-tile').forEach(tile => {
+        tile.classList.toggle('hidden', filter !== 'ALL' && tile.dataset.status !== filter);
+      });
+    }
 
     document.querySelectorAll('#batchFilters .filter-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1346,18 +1844,20 @@
       });
     });
 
-    document.getElementById('sendWarningBtn').addEventListener('click', () => {
-      const msg = prompt('Student ki screen par bhejne ke liye warning message likhein:', 'Mentor Alert: Stay focused on your desk, study timer is being monitored!');
+    document.getElementById('warningForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('warningInput');
+      const msg = input.value.trim();
       if (!msg) return;
-      playTone(620, 0.25);
-      document.getElementById('mentorPingText').textContent = `MENTOR MESSAGE: ${msg}`;
-      document.getElementById('mentorPingToast').classList.add('show');
-      addLog(`Mentor sent live warning to Student: "${msg}"`, 'warn');
-      alert('Warning sent! Student Desk tab mein live popup aa gaya hai.');
+      playTone(640, 0.22);
+      document.getElementById('mentorPingText').textContent = `Mentor: ${msg}`;
+      document.getElementById('mentorPingBox').classList.add('show');
+      addLog(`Mentor ping sent: "${msg}"`, 'warn');
+      showToast('Warning sent to Study Desk');
     });
 
     document.getElementById('dismissPingBtn').addEventListener('click', () => {
-      document.getElementById('mentorPingToast').classList.remove('show');
+      document.getElementById('mentorPingBox').classList.remove('show');
     });
 
     document.getElementById('startBtn').addEventListener('click', startSession);
@@ -1367,14 +1867,14 @@
 
     document.getElementById('waShareStudentBtn').addEventListener('click', shareWhatsApp);
     document.getElementById('waShareMentorBtn').addEventListener('click', shareWhatsApp);
-    document.getElementById('copyReportStudentBtn').addEventListener('click', (e) => copyReport(e.target));
-    document.getElementById('copyReportMentorBtn').addEventListener('click', (e) => copyReport(e.target));
+    document.getElementById('copyReportStudentBtn').addEventListener('click', copyReport);
+    document.getElementById('copyReportMentorBtn').addEventListener('click', copyReport);
 
     window.addEventListener('resize', drawFocusChart);
+    window.addEventListener('orientationchange', () => setTimeout(drawFocusChart, 200));
 
-    // Initial render
     renderSubjectBars();
-    updateRing();
+    updateProgressUI();
   </script>
 </body>
 </html>
