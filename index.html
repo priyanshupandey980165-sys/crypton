@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#f6f7f9" />
-  <title>Crypton — Self-Study Tracker</title>
+  <meta name="theme-color" content="#f5f6f8" />
+  <title>Crypton — Self-Study & Focus Suite</title>
   <style>
     :root {
       --bg: #f5f6f8;
       --surface: #ffffff;
-      --surface-subtle: #f9fafb;
+      --subtle: #f9fafb;
       --border: #e5e7eb;
       --border-strong: #d1d5db;
       --ink: #111827;
@@ -18,7 +18,8 @@
 
       --accent: #18181b;
       --blue: #2563eb;
-      --blue-soft: #eff6ff;
+      --blue-bg: #eff6ff;
+      --blue-border: #bfdbfe;
 
       --green: #15803d;
       --green-bg: #dcfce7;
@@ -53,752 +54,440 @@
     }
 
     body {
-      padding-bottom: calc(80px + env(safe-area-inset-bottom));
+      padding-bottom: calc(84px + env(safe-area-inset-bottom));
     }
-
     @media (min-width: 768px) {
       body { padding-bottom: 32px; }
     }
 
-    /* Sticky Top Header */
+    /* Sticky Topbar */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.95);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
     }
-
     .topbar-inner {
-      max-width: 1160px;
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 12px 16px;
+      padding: 11px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
       gap: 10px;
-      min-width: 0;
     }
 
+    .brand { display: flex; align-items: center; gap: 9px; }
     .brand-mark {
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
-      background: var(--accent);
-      color: #fff;
-      font-weight: 800;
-      font-size: 0.95rem;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      letter-spacing: -0.5px;
+      width: 31px; height: 31px; border-radius: 9px;
+      background: var(--accent); color: #fff; font-weight: 800;
+      font-size: 0.92rem; display: grid; place-items: center; flex-shrink: 0;
     }
+    .brand-text h1 { font-size: 1rem; font-weight: 700; line-height: 1.1; letter-spacing: -0.2px; }
+    .brand-text span { font-size: 0.7rem; color: var(--muted); display: block; }
 
-    .brand-text h1 {
-      font-size: 1.02rem;
-      font-weight: 700;
-      letter-spacing: -0.2px;
-      line-height: 1.15;
-    }
-
-    .brand-text span {
-      font-size: 0.72rem;
-      color: var(--muted);
-      display: block;
-    }
-
-    /* Desktop/Tablet Segmented Tabs */
     .desktop-tabs {
       display: none;
       background: var(--bg);
       border: 1px solid var(--border);
-      padding: 4px;
+      padding: 3px;
       border-radius: 10px;
-      gap: 4px;
+      gap: 3px;
     }
-
-    @media (min-width: 768px) {
-      .desktop-tabs { display: flex; }
-    }
+    @media (min-width: 768px) { .desktop-tabs { display: flex; } }
 
     .tab-btn {
-      border: none;
-      background: transparent;
-      color: var(--ink-2);
-      padding: 8px 16px;
-      border-radius: 7px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      transition: background 0.15s, color 0.15s;
+      border: none; background: transparent; color: var(--ink-2);
+      padding: 7px 14px; border-radius: 7px; font-size: 0.83rem; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
     }
-
     .tab-btn.active {
-      background: var(--surface);
-      color: var(--ink);
+      background: var(--surface); color: var(--ink);
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
     }
 
-    .header-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .streak-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--amber-bg); color: var(--amber);
+      border: 1px solid var(--amber-border);
+      padding: 5px 9px; border-radius: 99px; font-size: 0.74rem; font-weight: 700;
+      white-space: nowrap;
     }
 
-    .engine-dot-wrap {
-      display: none;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.74rem;
-      color: var(--muted);
-      padding: 6px 10px;
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-    }
-
-    @media (min-width: 960px) {
-      .engine-dot-wrap { display: inline-flex; }
-    }
-
-    .engine-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--amber);
-    }
-    .engine-dot.ready { background: var(--green); }
-
-    select.clean-select {
-      appearance: none;
-      -webkit-appearance: none;
-      background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 10px center;
+    select.clean-select, input.clean-input {
+      background: var(--surface);
       border: 1px solid var(--border-strong);
       color: var(--ink);
-      padding: 7px 28px 7px 10px;
+      padding: 7px 10px;
       border-radius: 9px;
       font-size: 0.78rem;
       font-weight: 600;
-      cursor: pointer;
       min-height: 36px;
+      outline: none;
     }
+    select.clean-select { cursor: pointer; }
+    input.clean-input:focus { border-color: var(--blue); }
 
     .badge {
-      background: var(--red);
-      color: #fff;
-      font-size: 0.68rem;
-      font-weight: 700;
-      padding: 1px 6px;
-      border-radius: 99px;
-      display: none;
+      background: var(--red); color: #fff; font-size: 0.66rem; font-weight: 700;
+      padding: 1px 6px; border-radius: 99px; display: none;
     }
     .badge.show { display: inline-block; }
 
-    /* Main Layout */
-    .container {
-      max-width: 1160px;
-      margin: 0 auto;
-      padding: 14px 14px 0;
-    }
-
-    @media (min-width: 768px) {
-      .container { padding: 20px 20px 0; }
-    }
+    /* Container & Views */
+    .container { max-width: 1180px; margin: 0 auto; padding: 14px 14px 0; }
+    @media (min-width: 768px) { .container { padding: 18px 20px 0; } }
 
     .view { display: none; }
     .view.active { display: block; }
 
-    .grid-student {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
+    .grid-main { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 840px) {
+      .grid-main { grid-template-columns: 1.15fr 1fr; gap: 18px; align-items: start; }
     }
+    .grid-equal { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 840px) { .grid-equal { grid-template-columns: 1fr 1fr; gap: 18px; } }
+    .section-gap { margin-bottom: 14px; }
+    @media (min-width: 768px) { .section-gap { margin-bottom: 18px; } }
 
-    @media (min-width: 820px) {
-      .grid-student {
-        grid-template-columns: 1.15fr 1fr;
-        gap: 18px;
-        align-items: start;
-      }
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-    }
-
-    @media (min-width: 820px) {
-      .grid-2 {
-        grid-template-columns: 1.15fr 1fr;
-        gap: 18px;
-      }
-    }
-
-    .grid-equal {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-    }
-
-    @media (min-width: 820px) {
-      .grid-equal {
-        grid-template-columns: 1fr 1fr;
-        gap: 18px;
-      }
-    }
-
-    /* Clean Surface Card */
+    /* Card */
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      box-shadow: var(--shadow);
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
     }
-
-    @media (min-width: 768px) {
-      .card { padding: 20px; }
-    }
+    @media (min-width: 768px) { .card { padding: 18px 20px; } }
 
     .card-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; margin-bottom: 12px; flex-wrap: wrap;
     }
+    .card-title { font-size: 0.94rem; font-weight: 700; }
+    .card-sub { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
 
-    .card-title {
-      font-size: 0.94rem;
-      font-weight: 700;
-      color: var(--ink);
-    }
-
-    .card-sub {
-      font-size: 0.76rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    /* Status Tags */
+    /* Status Tag */
     .tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 99px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.2px;
-      background: var(--surface-subtle);
-      color: var(--ink-2);
-      border: 1px solid var(--border);
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 99px; font-size: 0.71rem; font-weight: 700;
+      background: var(--subtle); color: var(--ink-2); border: 1px solid var(--border);
       white-space: nowrap;
     }
-    .tag::before {
-      content: "";
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--muted);
-    }
+    .tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
     .tag.green { background: var(--green-bg); color: var(--green); border-color: var(--green-border); }
     .tag.green::before { background: var(--green); }
     .tag.amber { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-border); }
     .tag.amber::before { background: var(--amber); }
     .tag.red { background: var(--red-bg); color: var(--red); border-color: var(--red-border); }
     .tag.red::before { background: var(--red); }
+    .tag.blue { background: var(--blue-bg); color: var(--blue); border-color: var(--blue-border); }
+    .tag.blue::before { background: var(--blue); }
 
-    /* Camera Preview (Compact on mobile so timer stays above fold) */
+    /* Camera Box */
     .cam-wrap {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 10;
-      background: #111827;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 2px solid var(--border);
-      transition: border-color 0.2s;
+      position: relative; width: 100%; aspect-ratio: 16 / 10;
+      background: #111827; border-radius: 12px; overflow: hidden;
+      border: 2px solid var(--border); transition: border-color 0.2s;
     }
-
-    @media (min-width: 768px) {
-      .cam-wrap { aspect-ratio: 4 / 3; }
-    }
-
+    @media (min-width: 768px) { .cam-wrap { aspect-ratio: 4 / 3; } }
     .cam-wrap.status-studying { border-color: var(--green); }
     .cam-wrap.status-break { border-color: var(--amber); }
     .cam-wrap.status-away { border-color: var(--red); }
 
     video, canvas.hud-canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transform: scaleX(-1);
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; transform: scaleX(-1);
     }
     canvas.hud-canvas { pointer-events: none; }
 
     .cam-placeholder {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 20px;
-      gap: 6px;
-      background: #18181b;
-      color: #d4d4d8;
-      z-index: 2;
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center;
+      padding: 18px; gap: 6px; background: #18181b; color: #d4d4d8; z-index: 2;
     }
-    .cam-placeholder strong { font-size: 0.92rem; color: #fff; }
-    .cam-placeholder span { font-size: 0.76rem; color: #a1a1aa; max-width: 320px; line-height: 1.4; }
+    .cam-placeholder strong { font-size: 0.9rem; color: #fff; }
+    .cam-placeholder span { font-size: 0.75rem; color: #a1a1aa; max-width: 310px; line-height: 1.4; }
 
     .cam-overlay-top {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      right: 10px;
-      z-index: 3;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      pointer-events: none;
+      position: absolute; top: 9px; left: 9px; right: 9px; z-index: 3;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px; pointer-events: none;
     }
-
     .cam-chip {
-      background: rgba(17, 24, 39, 0.76);
-      color: #fff;
-      font-size: 0.72rem;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 7px;
-      backdrop-filter: blur(4px);
+      background: rgba(17, 24, 39, 0.78); color: #fff; font-size: 0.71rem; font-weight: 600;
+      padding: 4px 9px; border-radius: 7px;
     }
 
     .cam-footer {
-      margin-top: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.78rem;
-      color: var(--ink-2);
-      flex-wrap: wrap;
+      margin-top: 9px; display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; font-size: 0.76rem; color: var(--ink-2); flex-wrap: wrap;
     }
 
-    /* Subject Pills */
-    .subject-row {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-bottom: 14px;
+    /* Segmented Controls (Timer Modes & Subjects) */
+    .seg-3 {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
+      background: var(--bg); padding: 4px; border-radius: 10px; border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .seg-btn {
+      border: none; background: transparent; color: var(--ink-2);
+      padding: 7px 6px; border-radius: 7px; font-size: 0.78rem; font-weight: 600;
+      cursor: pointer; min-height: 34px;
+    }
+    .seg-btn.active {
+      background: var(--surface); color: var(--ink);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
     }
 
+    .subject-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
     .subj-btn {
-      padding: 9px 6px;
-      border-radius: 9px;
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      color: var(--ink-2);
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-      min-height: 38px;
-      transition: all 0.15s;
+      padding: 8px 4px; border-radius: 9px; background: var(--subtle);
+      border: 1px solid var(--border); color: var(--ink-2);
+      font-size: 0.76rem; font-weight: 600; cursor: pointer; min-height: 36px;
     }
+    .subj-btn.active { background: var(--blue-bg); border-color: var(--blue); color: var(--blue); }
 
-    .subj-btn.active {
-      background: var(--blue-soft);
-      border-color: var(--blue);
-      color: var(--blue);
+    /* Timer Display Box */
+    .timer-box {
+      background: var(--subtle); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px 16px; margin-bottom: 12px;
     }
-
-    /* Clean Timer Block */
-    .timer-card-inner {
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-
-    .timer-top-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 10px;
-      margin-bottom: 6px;
-    }
-
+    .timer-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
     .timer-display {
-      font-size: 2.35rem;
-      font-weight: 800;
-      letter-spacing: -0.5px;
-      font-variant-numeric: tabular-nums;
-      color: var(--ink);
-      line-height: 1.1;
+      font-size: 2.35rem; font-weight: 800; letter-spacing: -0.5px;
+      font-variant-numeric: tabular-nums; line-height: 1.1;
     }
+    @media (min-width: 768px) { .timer-display { font-size: 2.65rem; } }
 
-    @media (min-width: 768px) {
-      .timer-display { font-size: 2.75rem; }
-    }
-
-    .goal-pct-text {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--blue);
-    }
-
-    .progress-track {
-      height: 8px;
-      background: #e5e7eb;
-      border-radius: 99px;
-      overflow: hidden;
-      margin: 10px 0 8px;
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--blue);
-      border-radius: 99px;
-      transition: width 0.5s ease, background 0.2s ease;
-    }
+    .timer-mode-badge { font-size: 0.76rem; font-weight: 700; color: var(--blue); }
+    .progress-track { height: 7px; background: #e5e7eb; border-radius: 99px; overflow: hidden; margin: 10px 0 8px; }
+    .progress-fill { height: 100%; width: 0%; background: var(--blue); border-radius: 99px; transition: width 0.4s; }
     .progress-fill.green { background: var(--green); }
     .progress-fill.amber { background: var(--amber); }
     .progress-fill.red { background: var(--red); }
+    .timer-sub-row { display: flex; justify-content: space-between; font-size: 0.73rem; color: var(--muted); gap: 8px; }
 
-    .timer-sub-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.74rem;
-      color: var(--muted);
+    /* Strict Mode & Preset Strip */
+    .option-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; background: var(--subtle); border: 1px solid var(--border);
+      border-radius: 10px; margin-bottom: 12px; flex-wrap: wrap;
     }
+    .toggle-label { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+    .toggle-label small { display: block; font-size: 0.7rem; color: var(--muted); font-weight: 500; }
 
-    /* Touch-friendly Action Buttons */
-    .btn-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 12px;
+    .switch {
+      position: relative; width: 40px; height: 22px; flex-shrink: 0;
     }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; inset: 0; background: #d1d5db; border-radius: 99px; transition: 0.2s; cursor: pointer;
+    }
+    .slider::before {
+      content: ""; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px;
+      background: #fff; border-radius: 50%; transition: 0.2s; box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+    }
+    .switch input:checked + .slider { background: var(--red); }
+    .switch input:checked + .slider::before { transform: translateX(18px); }
 
+    /* Buttons */
+    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
     button.btn {
-      min-height: 44px;
-      padding: 10px 14px;
-      border-radius: 10px;
-      border: 1px solid transparent;
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: opacity 0.15s, background 0.15s;
+      min-height: 44px; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid transparent; font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
     button.btn:active:not(:disabled) { transform: scale(0.985); }
     button.btn:disabled { opacity: 0.42; cursor: not-allowed; }
-
     .btn-primary { background: var(--accent); color: #fff; }
     .btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--border-strong); }
     .btn-amber { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-border); }
     .btn-danger { background: var(--red-bg); color: var(--red); border-color: var(--red-border); }
     .btn-wa { background: var(--wa); color: #fff; }
+    .btn-sm { min-height: 34px; padding: 6px 10px; font-size: 0.75rem; }
 
-    /* Compact KPI Strip */
-    .kpi-grid-4 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
+    /* Focus Sounds Strip */
+    .sound-box {
+      padding: 12px; border: 1px solid var(--border); border-radius: 11px;
+      background: var(--subtle); margin-top: 12px;
     }
-
-    @media (min-width: 640px) {
-      .kpi-grid-4 { grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .sound-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.78rem; font-weight: 700; }
+    .sound-pills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+    .sound-btn {
+      padding: 7px 4px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--ink-2); font-size: 0.74rem; font-weight: 600; cursor: pointer; min-height: 34px;
     }
+    .sound-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .vol-row { display: flex; align-items: center; gap: 8px; font-size: 0.72rem; color: var(--muted); }
+    .vol-row input[type="range"] { flex: 1; accent-color: var(--accent); }
 
-    .kpi-box {
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 11px 12px;
+    /* YouTube Study Mode Box */
+    .yt-bar { display: flex; gap: 8px; margin-bottom: 10px; }
+    .yt-bar input { flex: 1; min-width: 0; }
+    .yt-frame-wrap {
+      width: 100%; aspect-ratio: 16 / 9; background: #111827; border-radius: 10px;
+      overflow: hidden; border: 1px solid var(--border); display: none;
     }
+    .yt-frame-wrap.show { display: block; }
+    .yt-frame-wrap iframe { width: 100%; height: 100%; border: 0; }
+    .yt-note { font-size: 0.74rem; color: var(--muted); line-height: 1.4; }
 
+    /* KPIs & Bars */
+    .kpi-grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    @media (min-width: 640px) { .kpi-grid-4 { grid-template-columns: repeat(4, 1fr); gap: 12px; } }
+    .kpi-box { background: var(--subtle); border: 1px solid var(--border); border-radius: 11px; padding: 10px 12px; }
     .kpi-box.white { background: var(--surface); box-shadow: var(--shadow); }
-    .kpi-label { font-size: 0.72rem; color: var(--muted); font-weight: 500; }
-    .kpi-val { font-size: 1.12rem; font-weight: 700; margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .kpi-label { font-size: 0.71rem; color: var(--muted); }
+    .kpi-val { font-size: 1.1rem; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    .subj-bars { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .sbar-row { font-size: 0.75rem; }
+    .sbar-top { display: flex; justify-content: space-between; margin-bottom: 4px; color: var(--ink-2); }
+    .sbar-track { height: 6px; background: #e5e7eb; border-radius: 99px; overflow: hidden; }
+    .sbar-fill { height: 100%; background: var(--accent); border-radius: 99px; width: 0%; transition: width 0.35s; }
 
     /* Banners */
     .banner {
-      margin-top: 10px;
-      padding: 11px 13px;
-      border-radius: 10px;
-      font-size: 0.8rem;
-      line-height: 1.4;
-      display: none;
+      margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+      font-size: 0.79rem; line-height: 1.4; display: none;
     }
     .banner.show { display: block; }
     .banner.danger { background: var(--red-bg); border: 1px solid var(--red-border); color: var(--red); font-weight: 600; }
     .banner.mentor-msg {
-      background: var(--blue-soft); border: 1px solid #bfdbfe; color: #1e40af;
-      display: none; justify-content: space-between; align-items: center; gap: 10px;
+      background: var(--blue-bg); border: 1px solid var(--blue-border); color: #1e40af;
+      display: none; justify-content: space-between; align-items: center; gap: 8px;
     }
     .banner.mentor-msg.show { display: flex; }
 
-    /* Subject Distribution Bars */
-    .subj-bars { display: flex; flex-direction: column; gap: 9px; margin-top: 14px; }
-    .sbar-row { font-size: 0.76rem; }
-    .sbar-top { display: flex; justify-content: space-between; margin-bottom: 4px; color: var(--ink-2); }
-    .sbar-track { height: 6px; background: #e5e7eb; border-radius: 99px; overflow: hidden; }
-    .sbar-fill { height: 100%; background: var(--accent); border-radius: 99px; width: 0%; transition: width 0.35s ease; }
-
-    .share-row {
-      display: grid;
-      grid-template-columns: 1.35fr 1fr;
-      gap: 8px;
-      margin-top: 14px;
+    .pin-unlock-box {
+      margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+      background: var(--amber-bg); border: 1px solid var(--amber-border);
+      display: none; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      font-size: 0.76rem; color: var(--amber);
     }
+    .pin-unlock-box.show { display: flex; }
 
-    /* Mentor Dashboard Elements */
-    .section-gap { margin-bottom: 14px; }
-    @media (min-width: 768px) { .section-gap { margin-bottom: 18px; } }
+    /* Groups Leaderboard & Stamps */
+    .leaderboard-list { display: flex; flex-direction: column; gap: 8px; }
+    .lb-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 12px; border-radius: 11px; border: 1px solid var(--border); background: var(--subtle);
+    }
+    .lb-row.me { background: var(--blue-bg); border-color: var(--blue-border); }
+    .lb-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .lb-rank {
+      width: 26px; height: 26px; border-radius: 8px; background: var(--surface);
+      border: 1px solid var(--border); font-size: 0.76rem; font-weight: 800;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .lb-row.me .lb-rank { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .lb-name { font-size: 0.85rem; font-weight: 700; }
+    .lb-meta { font-size: 0.72rem; color: var(--muted); }
+    .lb-time { font-size: 0.85rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
+    .stamp-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 640px) { .stamp-grid { grid-template-columns: repeat(3, 1fr); } }
+    .stamp-card {
+      border: 1px solid var(--border); border-radius: 11px; overflow: hidden; background: var(--subtle);
+    }
+    .stamp-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+    .stamp-info { padding: 8px; font-size: 0.72rem; }
+    .stamp-info strong { display: block; color: var(--ink); font-size: 0.76rem; }
+    .stamp-info span { color: var(--muted); }
+
+    /* Schedule Planner */
+    .planner-form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    @media (min-width: 640px) { .planner-form { grid-template-columns: 1.4fr 1fr 0.8fr 0.8fr auto; } }
+    .plan-list { display: flex; flex-direction: column; gap: 8px; }
+    .plan-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 12px; border-radius: 11px; border: 1px solid var(--border); background: var(--subtle);
+      flex-wrap: wrap;
+    }
+    .plan-item.done { opacity: 0.6; }
+    .plan-item.done .plan-title { text-decoration: line-through; }
+    .plan-title { font-size: 0.85rem; font-weight: 700; }
+    .plan-sub { font-size: 0.73rem; color: var(--muted); margin-top: 2px; }
+    .plan-actions { display: flex; gap: 6px; align-items: center; }
+
+    /* Mentor Chart & Logs */
     .chart-box {
-      width: 100%;
-      height: 190px;
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
+      width: 100%; height: 185px; background: var(--subtle);
+      border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
     }
     #focusChart { width: 100%; height: 100%; display: block; }
+    .chart-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.72rem; color: var(--muted); margin-top: 8px; }
+    .legend-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
 
-    .chart-legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      font-size: 0.73rem;
-      color: var(--muted);
-      margin-top: 9px;
-    }
-    .legend-dot {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      margin-right: 5px;
-    }
+    .warning-form { display: flex; gap: 8px; margin-top: 12px; }
+    .warning-form input { flex: 1; min-width: 0; }
 
-    /* Inline Warning Composer (Touch-friendly, no prompt popup) */
-    .warning-form {
-      display: flex;
-      gap: 8px;
-      margin-top: 12px;
-    }
-    .warning-input {
-      flex: 1;
-      min-width: 0;
-      min-height: 40px;
-      padding: 8px 12px;
-      border: 1px solid var(--border-strong);
-      border-radius: 9px;
-      font-size: 0.82rem;
-      color: var(--ink);
-      background: var(--surface);
-      outline: none;
-    }
-    .warning-input:focus { border-color: var(--blue); }
-
-    /* Batch Filters & Grid */
-    .filter-row {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-    }
+    .filter-row { display: flex; gap: 6px; overflow-x: auto; }
     .filter-btn {
-      padding: 6px 12px;
-      border-radius: 99px;
-      border: 1px solid var(--border);
-      background: var(--surface-subtle);
-      color: var(--ink-2);
-      font-size: 0.74rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      min-height: 32px;
+      padding: 6px 11px; border-radius: 99px; border: 1px solid var(--border);
+      background: var(--subtle); color: var(--ink-2); font-size: 0.73rem; font-weight: 600;
+      cursor: pointer; white-space: nowrap; min-height: 32px;
     }
-    .filter-btn.active {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
+    .filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-    .batch-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
+    .batch-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
     @media (min-width: 540px) { .batch-grid { grid-template-columns: repeat(2, 1fr); } }
     @media (min-width: 960px) { .batch-grid { grid-template-columns: repeat(4, 1fr); } }
-
-    .student-tile {
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 13px;
-    }
-    .student-tile.live-user {
-      background: var(--surface);
-      border-color: var(--blue);
-      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.15);
-    }
+    .student-tile { background: var(--subtle); border: 1px solid var(--border); border-radius: 11px; padding: 12px; }
+    .student-tile.live-user { background: var(--surface); border-color: var(--blue); }
     .student-tile.hidden { display: none; }
-    .student-name { font-weight: 700; font-size: 0.88rem; }
-    .student-meta { font-size: 0.75rem; color: var(--muted); margin: 3px 0 9px; font-variant-numeric: tabular-nums; }
+    .student-name { font-weight: 700; font-size: 0.86rem; }
+    .student-meta { font-size: 0.74rem; color: var(--muted); margin: 3px 0 8px; font-variant-numeric: tabular-nums; }
 
-    /* Logs & Proof Gallery */
-    .log-list {
-      max-height: 270px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .log-list { max-height: 270px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
     .log-item {
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--blue);
-      padding: 9px 11px;
-      border-radius: 8px;
-      font-size: 0.79rem;
-      line-height: 1.4;
+      background: var(--subtle); border: 1px solid var(--border); border-left: 3px solid var(--blue);
+      padding: 9px 11px; border-radius: 8px; font-size: 0.78rem; line-height: 1.4;
     }
     .log-item.danger { border-left-color: var(--red); background: #fff5f6; }
     .log-item.warn { border-left-color: var(--amber); background: #fffbeb; }
-    .log-time { font-size: 0.69rem; color: var(--muted); display: block; margin-bottom: 2px; font-weight: 600; }
+    .log-time { font-size: 0.68rem; color: var(--muted); display: block; margin-bottom: 2px; font-weight: 600; }
 
-    .proof-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      max-height: 320px;
-      overflow-y: auto;
-    }
-    @media (min-width: 1024px) {
-      .proof-grid { grid-template-columns: repeat(3, 1fr); }
-    }
-
-    .proof-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-    }
+    .proof-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; max-height: 320px; overflow-y: auto; }
+    @media (min-width: 1024px) { .proof-grid { grid-template-columns: repeat(3, 1fr); } }
+    .proof-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
     .proof-card img { width: 100%; display: block; aspect-ratio: 4 / 3; object-fit: cover; }
-    .proof-meta {
-      padding: 6px 8px;
-      font-size: 0.7rem;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      gap: 4px;
-    }
+    .proof-meta { padding: 6px 8px; font-size: 0.69rem; color: var(--muted); display: flex; justify-content: space-between; }
 
-    .empty-msg {
-      color: var(--muted);
-      font-size: 0.8rem;
-      padding: 20px 8px;
-      text-align: center;
-      grid-column: 1 / -1;
-    }
+    .share-row { display: grid; grid-template-columns: 1.35fr 1fr; gap: 8px; margin-top: 12px; }
+    .empty-msg { color: var(--muted); font-size: 0.8rem; padding: 20px 8px; text-align: center; grid-column: 1 / -1; }
 
-    /* Native-feel Mobile Bottom Nav */
+    /* Mobile 4-Tab Bottom Bar */
     .mobile-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 40;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
       border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      padding: 6px 12px calc(6px + env(safe-area-inset-bottom));
-      gap: 8px;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); gap: 4px;
     }
-
-    @media (min-width: 768px) {
-      .mobile-nav { display: none; }
-    }
+    @media (min-width: 768px) { .mobile-nav { display: none; } }
 
     .mnav-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      padding: 9px 10px;
-      border-radius: 10px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      min-height: 44px;
-      cursor: pointer;
+      border: none; background: transparent; color: var(--muted);
+      padding: 7px 4px; border-radius: 9px; font-size: 0.72rem; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      min-height: 46px; cursor: pointer; position: relative;
     }
-    .mnav-btn.active {
-      background: var(--bg);
-      color: var(--ink);
-      border: 1px solid var(--border);
-    }
+    .mnav-btn.active { background: var(--bg); color: var(--ink); border: 1px solid var(--border); }
+    .mnav-btn .badge { position: absolute; top: 4px; right: 6px; }
 
     /* Toast */
     .toast {
-      position: fixed;
-      bottom: 76px;
-      left: 50%;
-      transform: translateX(-50%) translateY(16px);
-      background: var(--ink);
-      color: #fff;
-      font-size: 0.8rem;
-      font-weight: 600;
-      padding: 10px 16px;
-      border-radius: 10px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s, transform 0.2s;
-      z-index: 60;
-      max-width: 90vw;
-      text-align: center;
+      position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%) translateY(14px);
+      background: var(--ink); color: #fff; font-size: 0.79rem; font-weight: 600;
+      padding: 9px 15px; border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s;
+      z-index: 60; max-width: 90vw; text-align: center;
     }
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-    @media (min-width: 768px) {
-      .toast { bottom: 24px; }
-    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    @media (min-width: 768px) { .toast { bottom: 24px; } }
   </style>
 </head>
 <body>
@@ -810,23 +499,22 @@
         <div class="brand-mark">C</div>
         <div class="brand-text">
           <h1>Crypton</h1>
-          <span>Self-Study Verification</span>
+          <span>Self-Study &amp; Focus Suite</span>
         </div>
       </div>
 
       <div class="desktop-tabs">
-        <button class="tab-btn active" data-tab="student">Study Desk</button>
+        <button class="tab-btn active" data-tab="focus">Focus Desk</button>
+        <button class="tab-btn" data-tab="groups">Groups &amp; Stamps</button>
+        <button class="tab-btn" data-tab="planner">Schedule</button>
         <button class="tab-btn" data-tab="mentor">
           Parent / Mentor
           <span class="badge alertBadge">0</span>
         </button>
       </div>
 
-      <div class="header-controls">
-        <div class="engine-dot-wrap" title="On-device presence detector status">
-          <span id="engineDot" class="engine-dot"></span>
-          <span id="engineText">Starting detector...</span>
-        </div>
+      <div class="header-right">
+        <span id="streakPill" class="streak-pill">Streak: 1d</span>
         <select id="modeSelect" class="clean-select" aria-label="Timing mode">
           <option value="demo" selected>Demo (15s / 5s)</option>
           <option value="real">Real (30m / 2m)</option>
@@ -836,62 +524,101 @@
   </header>
 
   <main class="container">
-    <!-- ==================== STUDENT DESK VIEW ==================== -->
-    <section id="studentView" class="view active">
-      <div class="grid-student">
-        <!-- Camera Column -->
-        <div class="card">
-          <div class="card-head">
-            <div>
-              <div class="card-title">Desk Camera Check</div>
-              <div class="card-sub">Runs locally on this device. No video is uploaded.</div>
-            </div>
-            <span id="liveTag" class="tag">IDLE</span>
-          </div>
-
-          <div id="camWrap" class="cam-wrap">
-            <video id="video" autoplay playsinline webkit-playsinline muted></video>
-            <canvas id="hudCanvas" class="hud-canvas"></canvas>
-
-            <div id="camPlaceholder" class="cam-placeholder">
-              <strong>Camera starts only during a study session</strong>
-              <span>Keep your phone or tablet propped on your desk. Proof snapshots are taken automatically on schedule.</span>
+    <!-- ==================== TAB 1: FOCUS DESK ==================== -->
+    <section id="focusView" class="view active">
+      <div class="grid-main">
+        <!-- Left Column: Camera + YouTube Study Mode -->
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Desk Camera Verification</div>
+                <div class="card-sub">On-device face check • <span id="engineStatusText">Loading detector...</span></div>
+              </div>
+              <span id="liveTag" class="tag">IDLE</span>
             </div>
 
-            <div class="cam-overlay-top">
-              <span id="nextProofChip" class="cam-chip">Next proof: --</span>
-              <span id="awayChip" class="cam-chip">Away: 0s</span>
+            <div id="camWrap" class="cam-wrap">
+              <video id="video" autoplay playsinline webkit-playsinline muted></video>
+              <canvas id="hudCanvas" class="hud-canvas"></canvas>
+
+              <div id="camPlaceholder" class="cam-placeholder">
+                <strong>Camera runs locally only during study</strong>
+                <span>Prop your phone or tablet on the desk. Proof snapshots are saved periodically while timer is active.</span>
+              </div>
+
+              <div class="cam-overlay-top">
+                <span id="nextProofChip" class="cam-chip">Next proof: --</span>
+                <span id="awayChip" class="cam-chip">Away: 0s</span>
+              </div>
+            </div>
+
+            <div class="cam-footer">
+              <span id="visionDetail">Ready to start session</span>
+              <span id="wakeLockText" style="color:var(--muted);">App-switch guard: Ready</span>
+            </div>
+
+            <div id="studentAlertBox" class="banner danger"></div>
+
+            <div id="mentorPingBox" class="banner mentor-msg">
+              <span id="mentorPingText"></span>
+              <button id="dismissPingBtn" class="btn btn-secondary btn-sm">OK</button>
             </div>
           </div>
 
-          <div class="cam-footer">
-            <span id="visionDetail">Ready to begin session</span>
-            <span id="wakeLockText" style="color:var(--muted);">Screen lock: Normal</span>
-          </div>
+          <!-- Distraction-Free YouTube Study Mode -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">YouTube Study Mode</div>
+                <div class="card-sub">Watch lectures distraction-free — Shorts &amp; feed stay blocked</div>
+              </div>
+              <span class="tag blue">SHORTS BLOCKED</span>
+            </div>
 
-          <div id="studentAlertBox" class="banner danger"></div>
+            <form id="ytForm" class="yt-bar">
+              <input id="ytInput" class="clean-input" type="url" placeholder="Paste YouTube lecture URL (Shorts auto-blocked)..." />
+              <button type="submit" class="btn btn-primary btn-sm">Load</button>
+              <button type="button" id="ytClearBtn" class="btn btn-secondary btn-sm">Clear</button>
+            </form>
 
-          <div id="mentorPingBox" class="banner mentor-msg">
-            <span id="mentorPingText"></span>
-            <button id="dismissPingBtn" class="filter-btn active" style="min-height:30px;">OK</button>
+            <div id="ytFrameWrap" class="yt-frame-wrap">
+              <iframe
+                id="ytIframe"
+                title="YouTube Study Player"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen
+              ></iframe>
+            </div>
+            <p id="ytHint" class="yt-note">
+              Paste any Physics/Maths/Chemistry lecture link from YouTube to play it cleanly inside Crypton without getting pulled into Shorts or home recommendations.
+            </p>
           </div>
         </div>
 
-        <!-- Timer & Controls Column -->
+        <!-- Right Column: Timer Modes, Strict Mode, Sounds & Stats -->
         <div class="card">
           <div class="card-head">
             <div>
-              <div class="card-title">Study Timer</div>
+              <div class="card-title">Focus Timer</div>
               <div class="card-sub">Priyanshu • JEE Batch A</div>
             </div>
-            <select id="goalSelect" class="clean-select" aria-label="Study goal">
-              <option value="180" selected>Goal: 3m (Demo)</option>
-              <option value="7200">Goal: 2 Hours</option>
-              <option value="14400">Goal: 4 Hours</option>
-              <option value="21600">Goal: 6 Hours</option>
+            <select id="presetSelect" class="clean-select" aria-label="Timer preset">
+              <option value="60" selected>1 min (Demo)</option>
+              <option value="1500">25 min</option>
+              <option value="3000">50 min</option>
+              <option value="5400">90 min</option>
             </select>
           </div>
 
+          <!-- Stopwatch / Countdown / Pomodoro -->
+          <div class="seg-3" id="timerModeSeg">
+            <button class="seg-btn active" data-tmode="stopwatch">Stopwatch</button>
+            <button class="seg-btn" data-tmode="timer">Countdown</button>
+            <button class="seg-btn" data-tmode="pomodoro">Pomodoro</button>
+          </div>
+
+          <!-- Subject Selector -->
           <div class="subject-row" id="subjectRow">
             <button class="subj-btn active" data-subj="Physics">Physics</button>
             <button class="subj-btn" data-subj="Chemistry">Chemistry</button>
@@ -899,27 +626,52 @@
             <button class="subj-btn" data-subj="Revision">Revision</button>
           </div>
 
-          <div class="timer-card-inner">
-            <div class="timer-top-row">
+          <!-- Main Timer Box -->
+          <div class="timer-box">
+            <div class="timer-top">
               <div id="timerDisplay" class="timer-display">00:00:00</div>
-              <div id="goalPctText" class="goal-pct-text">0% of goal</div>
+              <div id="timerModeBadge" class="timer-mode-badge">Stopwatch</div>
             </div>
             <div class="progress-track">
               <div id="goalProgressFill" class="progress-fill"></div>
             </div>
             <div class="timer-sub-row">
               <span id="activeSubjLabel">Subject: Physics</span>
-              <span>Counts only verified desk time</span>
+              <span id="pomoRoundLabel">Verified: 00:00:00</span>
             </div>
           </div>
 
+          <!-- Strict Mode Switch -->
+          <div class="option-strip">
+            <label class="toggle-label" for="strictModeToggle">
+              <span>
+                Strict Mode (No Early Exit)
+                <small>Locks stop button &amp; reports app/tab switching immediately</small>
+              </span>
+            </label>
+            <label class="switch">
+              <input type="checkbox" id="strictModeToggle" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
           <div class="btn-grid">
-            <button id="startBtn" class="btn btn-primary">Start Session</button>
+            <button id="startBtn" class="btn btn-primary">Start Focus</button>
             <button id="breakBtn" class="btn btn-amber" disabled>5-Min Break</button>
-            <button id="proofBtn" class="btn btn-secondary" disabled>Take Proof</button>
+            <button id="proofBtn" class="btn btn-secondary" disabled>Snap Proof</button>
             <button id="stopBtn" class="btn btn-danger" disabled>End Session</button>
           </div>
 
+          <!-- Strict Mode Emergency Unlock (for Demo / Parent PIN) -->
+          <div id="pinUnlockBox" class="pin-unlock-box">
+            <span>Strict Mode locked. Parent PIN (demo: <strong>1234</strong>):</span>
+            <div style="display:flex;gap:6px;">
+              <input id="pinInput" class="clean-input" type="password" inputmode="numeric" maxlength="4" placeholder="PIN" style="width:74px;min-height:32px;" />
+              <button id="pinUnlockBtn" class="btn btn-secondary btn-sm">Unlock</button>
+            </div>
+          </div>
+
+          <!-- Metrics -->
           <div class="kpi-grid-4">
             <div class="kpi-box">
               <div class="kpi-label">Focus</div>
@@ -934,22 +686,172 @@
               <div id="alertCountVal" class="kpi-val" style="color:var(--red);">0</div>
             </div>
             <div class="kpi-box">
-              <div class="kpi-label">Break Left</div>
-              <div id="breakTimeVal" class="kpi-val">05:00</div>
+              <div class="kpi-label">Tab Leaves</div>
+              <div id="tabLeaveVal" class="kpi-val" style="color:var(--amber);">0</div>
+            </div>
+          </div>
+
+          <!-- Offline Focus Sounds -->
+          <div class="sound-box">
+            <div class="sound-head">
+              <span>Focus Sounds (Offline)</span>
+              <span id="soundActiveLabel" style="color:var(--muted);font-weight:500;">Off</span>
+            </div>
+            <div class="sound-pills" id="soundPills">
+              <button class="sound-btn active" data-sound="off">Off</button>
+              <button class="sound-btn" data-sound="brown">Brown</button>
+              <button class="sound-btn" data-sound="rain">Rain</button>
+              <button class="sound-btn" data-sound="ambient">Calm</button>
+            </div>
+            <div class="vol-row">
+              <span>Vol</span>
+              <input id="soundVol" type="range" min="0" max="100" value="35" />
+              <span id="soundVolText">35%</span>
             </div>
           </div>
 
           <div class="subj-bars" id="subjectBarsStudent"></div>
 
           <div class="share-row">
-            <button id="waShareStudentBtn" class="btn btn-wa">Share on WhatsApp</button>
-            <button id="copyReportStudentBtn" class="btn btn-secondary">Copy Report</button>
+            <button id="waShareStudentBtn" class="btn btn-wa">WhatsApp Report</button>
+            <button id="copyReportStudentBtn" class="btn btn-secondary">Copy Summary</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== PARENT / MENTOR VIEW ==================== -->
+    <!-- ==================== TAB 2: GROUPS, STREAKS & STAMPS ==================== -->
+    <section id="groupsView" class="view">
+      <div class="kpi-grid-4 section-gap">
+        <div class="kpi-box white">
+          <div class="kpi-label">Daily Study Streak</div>
+          <div id="streakStatVal" class="kpi-val" style="color:var(--amber);">1 Day</div>
+        </div>
+        <div class="kpi-box white">
+          <div class="kpi-label">Group Rank</div>
+          <div id="myRankVal" class="kpi-val" style="color:var(--blue);">#4</div>
+        </div>
+        <div class="kpi-box white">
+          <div class="kpi-label">Pomodoro Rounds</div>
+          <div id="pomoCountVal" class="kpi-val">0</div>
+        </div>
+        <div class="kpi-box white">
+          <div class="kpi-label">Study Stamps</div>
+          <div id="stampCountVal" class="kpi-val">0</div>
+        </div>
+      </div>
+
+      <div class="grid-main">
+        <!-- Focus Group Leaderboard -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Focus Group — Kota JEE 2027 Room</div>
+              <div class="card-sub">Live group leaderboard updates as you complete verified minutes</div>
+            </div>
+            <span class="tag green">4 ONLINE</span>
+          </div>
+
+          <div id="leaderboardList" class="leaderboard-list"></div>
+
+          <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+            <input id="roomCodeInput" class="clean-input" type="text" placeholder="Enter friend's room code (e.g. KOTA27)" style="flex:1;min-width:160px;" />
+            <button id="joinRoomBtn" class="btn btn-secondary btn-sm">Join Room</button>
+          </div>
+        </div>
+
+        <!-- Study Stamp Book -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Study Stamp Book</div>
+              <div class="card-sub">Every finished session saves a verified desk stamp locally</div>
+            </div>
+            <button id="saveStampNowBtn" class="btn btn-secondary btn-sm">Stamp Desk</button>
+          </div>
+
+          <div id="stampGrid" class="stamp-grid">
+            <div class="empty-msg">End a study session or tap "Stamp Desk" while camera is active to collect your first Study Stamp.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: SCHEDULE PLANNER & SHIELD ==================== -->
+    <section id="plannerView" class="view">
+      <div class="grid-main">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Today's Study Schedule</div>
+              <div class="card-sub">Plan blocks ahead and launch any block with one tap</div>
+            </div>
+          </div>
+
+          <form id="plannerForm" class="planner-form">
+            <input id="planTopic" class="clean-input" type="text" placeholder="Topic (e.g. Electrostatics PYQs)" required />
+            <select id="planSubject" class="clean-select">
+              <option value="Physics">Physics</option>
+              <option value="Chemistry">Chemistry</option>
+              <option value="Maths">Maths</option>
+              <option value="Revision">Revision</option>
+            </select>
+            <input id="planTime" class="clean-input" type="time" value="19:30" required />
+            <select id="planDur" class="clean-select">
+              <option value="1">1m (Demo)</option>
+              <option value="25" selected>25m</option>
+              <option value="50">50m</option>
+              <option value="90">90m</option>
+            </select>
+            <button type="submit" class="btn btn-primary btn-sm" style="min-height:36px;">Add</button>
+          </form>
+
+          <div id="planList" class="plan-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Distraction Shield Settings</div>
+              <div class="card-sub">Web-level focus protection active during sessions</div>
+            </div>
+            <span class="tag green">ACTIVE</span>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:10px;font-size:0.8rem;">
+            <div class="option-strip" style="margin-bottom:0;">
+              <div>
+                <strong>App / Tab Switch Detection</strong>
+                <div style="font-size:0.72rem;color:var(--muted);">Flags Parent/Mentor instantly if student leaves Crypton</div>
+              </div>
+              <span class="tag green">ON</span>
+            </div>
+
+            <div class="option-strip" style="margin-bottom:0;">
+              <div>
+                <strong>YouTube Shorts Blocker</strong>
+                <div style="font-size:0.72rem;color:var(--muted);">Blocks Shorts links inside YouTube Study Mode</div>
+              </div>
+              <span class="tag green">ON</span>
+            </div>
+
+            <div class="option-strip" style="margin-bottom:0;">
+              <div>
+                <strong>Fullscreen Focus Lock</strong>
+                <div style="font-size:0.72rem;color:var(--muted);">Hides browser tabs &amp; bookmarks during focus</div>
+              </div>
+              <button id="fullscreenBtn" class="btn btn-secondary btn-sm">Toggle Fullscreen</button>
+            </div>
+
+            <div style="padding:11px 12px;border-radius:10px;background:var(--blue-bg);border:1px solid var(--blue-border);color:#1e3a8a;font-size:0.75rem;line-height:1.45;">
+              <strong>Note for Coaching Demo:</strong> System-wide blocking of external apps (Instagram Reels, Snapchat, BGMI) requires Android Accessibility API in the native APK version. On this web prototype, Crypton catches any app/tab exit in real time and reports it directly to the Mentor Dashboard.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: PARENT / MENTOR DASHBOARD ==================== -->
     <section id="mentorView" class="view">
       <div class="kpi-grid-4 section-gap">
         <div class="kpi-box white">
@@ -965,66 +867,54 @@
           <div id="mentorFocusScore" class="kpi-val" style="color:var(--green);">100%</div>
         </div>
         <div class="kpi-box white">
-          <div class="kpi-label">Alerts / Proofs</div>
-          <div id="mentorAlertProofVal" class="kpi-val">0 / 0</div>
+          <div class="kpi-label">Alerts / Tab Leaves</div>
+          <div id="mentorAlertTabVal" class="kpi-val" style="color:var(--red);">0 / 0</div>
         </div>
       </div>
 
-      <!-- Focus Chart & Subject Report -->
-      <div class="grid-2 section-gap">
+      <div class="grid-main section-gap">
         <div class="card">
           <div class="card-head">
             <div>
-              <div class="card-title">Focus Timeline</div>
-              <div class="card-sub">Live focus percentage and presence history</div>
+              <div class="card-title">Live Focus Timeline</div>
+              <div class="card-sub">Focus curve &amp; presence state history</div>
             </div>
           </div>
-
-          <div class="chart-box">
-            <canvas id="focusChart"></canvas>
-          </div>
-
+          <div class="chart-box"><canvas id="focusChart"></canvas></div>
           <div class="chart-legend">
             <span><i class="legend-dot" style="background:var(--blue);"></i>Focus %</span>
             <span><i class="legend-dot" style="background:var(--green);"></i>Studying</span>
             <span><i class="legend-dot" style="background:var(--amber);"></i>Break</span>
-            <span><i class="legend-dot" style="background:var(--red);"></i>Away</span>
+            <span><i class="legend-dot" style="background:var(--red);"></i>Away / Tab Left</span>
           </div>
 
           <form id="warningForm" class="warning-form">
-            <input
-              id="warningInput"
-              class="warning-input"
-              type="text"
-              placeholder="Send note/warning to student screen..."
-              value="Please stay at your desk — study session is active."
-            />
-            <button type="submit" class="btn btn-danger" style="min-height:40px;white-space:nowrap;">Send Ping</button>
+            <input id="warningInput" class="clean-input" type="text" value="Stay focused on your desk — mentor is reviewing live status." />
+            <button type="submit" class="btn btn-danger btn-sm" style="min-height:38px;white-space:nowrap;">Send Ping</button>
           </form>
         </div>
 
         <div class="card">
           <div class="card-head">
             <div>
-              <div class="card-title">Subject Breakdown</div>
-              <div class="card-sub">Verified time logged per subject</div>
+              <div class="card-title">Subject Breakdown &amp; Report</div>
+              <div class="card-sub">Verified self-study hours per subject</div>
             </div>
           </div>
           <div class="subj-bars" id="subjectBarsMentor" style="margin-top:4px;"></div>
-
-          <div class="share-row" style="margin-top:18px;">
+          <div class="share-row" style="margin-top:16px;">
             <button id="waShareMentorBtn" class="btn btn-wa">WhatsApp Report</button>
             <button id="copyReportMentorBtn" class="btn btn-secondary">Copy Summary</button>
           </div>
         </div>
       </div>
 
-      <!-- Coaching Batch Overview -->
+      <!-- Batch Grid -->
       <div class="card section-gap">
         <div class="card-head">
           <div>
-            <div class="card-title">Batch Overview — JEE Batch A</div>
-            <div class="card-sub">Live status of students in this batch</div>
+            <div class="card-title">Coaching Batch Overview — JEE Batch A</div>
+            <div class="card-sub">Real-time student monitor</div>
           </div>
           <div class="filter-row" id="batchFilters">
             <button class="filter-btn active" data-filter="ALL">All (4)</button>
@@ -1062,46 +952,54 @@
       <div class="grid-equal">
         <div class="card">
           <div class="card-head">
-            <div class="card-title">Activity &amp; Alert Log</div>
+            <div class="card-title">Activity &amp; Violation Log</div>
             <span class="card-sub">Newest first</span>
           </div>
           <div id="logList" class="log-list">
-            <div class="empty-msg">No activity logged yet. Start a session in Study Desk.</div>
+            <div class="empty-msg">No activity yet. Start a session from Focus Desk.</div>
           </div>
         </div>
 
         <div class="card">
           <div class="card-head">
-            <div class="card-title">Study Proof Snapshots</div>
+            <div class="card-title">Periodic Proof Snapshots</div>
             <span id="galleryIntervalLabel" class="card-sub">Every 15s (Demo)</span>
           </div>
           <div id="proofGrid" class="proof-grid">
-            <div class="empty-msg">Watermarked study snapshots will appear here automatically.</div>
+            <div class="empty-msg">Watermarked study proofs will appear here automatically.</div>
           </div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Mobile Bottom Navigation -->
-  <nav class="mobile-nav" aria-label="Main navigation">
-    <button class="mnav-btn active" data-tab="student">Study Desk</button>
+  <!-- Native-feel Mobile Bottom Nav (4 Tabs) -->
+  <nav class="mobile-nav" aria-label="Bottom navigation">
+    <button class="mnav-btn active" data-tab="focus">Focus</button>
+    <button class="mnav-btn" data-tab="groups">Groups</button>
+    <button class="mnav-btn" data-tab="planner">Schedule</button>
     <button class="mnav-btn" data-tab="mentor">
-      Parent / Mentor
+      Mentor
       <span class="badge alertBadge">0</span>
     </button>
   </nav>
 
   <div id="toast" class="toast"></div>
-
-  <!-- Hidden canvases -->
   <canvas id="analysisCanvas" width="64" height="48" style="display:none;"></canvas>
   <canvas id="proofCanvas" width="360" height="270" style="display:none;"></canvas>
 
   <script type="module">
     // ==================== STATE ====================
     let config = { proofIntervalSec: 15, awayThresholdSec: 5 };
-    let dailyGoalSec = 180;
+    let timerMode = 'stopwatch'; // 'stopwatch' | 'timer' | 'pomodoro'
+    let targetDurationSec = 60;
+    let countdownRemaining = 60;
+    let pomoBreakSec = 20;
+    let pomoPhase = 'focus'; // 'focus' | 'break'
+    let pomoRoundsCompleted = 0;
+
+    let strictMode = false;
+    let strictUnlocked = false;
     let activeSubject = 'Physics';
     const subjectTimes = { Physics: 0, Chemistry: 0, Maths: 0, Revision: 0 };
 
@@ -1119,6 +1017,7 @@
     let alertSentForCurrentAbsence = false;
     let unreadAlerts = 0;
     let alertCount = 0;
+    let tabLeaveCount = 0;
     let proofCount = 0;
     let currentStatus = 'IDLE';
     let currentBatchFilter = 'ALL';
@@ -1134,6 +1033,13 @@
     let prevGrayFrame = null;
     let staticFrameStreak = 0;
 
+    // Group peers (base seconds for demo leaderboard)
+    const groupPeers = [
+      { name: 'Aarav Sharma', subject: 'Physics', baseSec: 7820, status: 'STUDYING' },
+      { name: 'Diya Verma', subject: 'Chemistry', baseSec: 6310, status: 'BREAK' },
+      { name: 'Kabir Mehta', subject: 'Maths', baseSec: 3120, status: 'STUDYING' }
+    ];
+
     // DOM refs
     const video = document.getElementById('video');
     const hudCanvas = document.getElementById('hudCanvas');
@@ -1143,7 +1049,214 @@
     const pCanvas = document.getElementById('proofCanvas');
     const pCtx = pCanvas.getContext('2d');
 
-    // ==================== TOAST ====================
+    // ==================== LOCAL STORAGE: STREAKS, STAMPS, SCHEDULE ====================
+    function loadStreak() {
+      const today = new Date().toISOString().slice(0, 10);
+      const saved = JSON.parse(localStorage.getItem('crypton_streak') || 'null');
+      if (!saved) {
+        const init = { count: 1, lastDate: today };
+        localStorage.setItem('crypton_streak', JSON.stringify(init));
+        return init;
+      }
+      return saved;
+    }
+
+    let streakData = loadStreak();
+    function updateStreakUI() {
+      document.getElementById('streakPill').textContent = `Streak: ${streakData.count}d`;
+      document.getElementById('streakStatVal').textContent = `${streakData.count} Day${streakData.count > 1 ? 's' : ''}`;
+    }
+
+    function markStudiedToday() {
+      const today = new Date().toISOString().slice(0, 10);
+      if (streakData.lastDate !== today) {
+        const prev = new Date(streakData.lastDate);
+        const diffDays = Math.round((new Date(today) - prev) / 86400000);
+        streakData.count = diffDays === 1 ? streakData.count + 1 : 1;
+        streakData.lastDate = today;
+        localStorage.setItem('crypton_streak', JSON.stringify(streakData));
+        updateStreakUI();
+      }
+    }
+
+    // Study Stamps
+    let stamps = JSON.parse(localStorage.getItem('crypton_stamps') || '[]');
+    function renderStamps() {
+      document.getElementById('stampCountVal').textContent = stamps.length;
+      const grid = document.getElementById('stampGrid');
+      if (stamps.length === 0) {
+        grid.innerHTML = '<div class="empty-msg">End a study session or tap "Stamp Desk" while camera is active to collect your first Study Stamp.</div>';
+        return;
+      }
+      grid.innerHTML = stamps.map(s => `
+        <div class="stamp-card">
+          <img src="${s.img}" alt="Study stamp" />
+          <div class="stamp-info">
+            <strong>${s.subject} • ${s.duration}</strong>
+            <span>${s.date}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function saveStudyStamp() {
+      if (!stream || video.readyState < 2) {
+        showToast('Start camera session first to snap a Study Stamp');
+        return;
+      }
+      const dataUrl = captureCleanCanvasImage(`STAMP • ${activeSubject.toUpperCase()}`);
+      const stamp = {
+        img: dataUrl,
+        subject: activeSubject,
+        duration: formatTime(verifiedSec),
+        date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) + ' ' +
+              new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true })
+      };
+      stamps.unshift(stamp);
+      stamps = stamps.slice(0, 9);
+      try { localStorage.setItem('crypton_stamps', JSON.stringify(stamps)); } catch {}
+      renderStamps();
+      showToast('Study Stamp saved to Stamp Book');
+    }
+
+    // Schedule Planner
+    const defaultPlans = [
+      { id: 1, topic: 'Electrostatics Numericals', subject: 'Physics', time: '19:30', dur: 50, done: false },
+      { id: 2, topic: 'Organic Mechanisms Revision', subject: 'Chemistry', time: '21:00', dur: 25, done: false },
+      { id: 3, topic: 'Definite Integration PYQs', subject: 'Maths', time: '22:00', dur: 50, done: false }
+    ];
+    let plans = JSON.parse(localStorage.getItem('crypton_plans') || 'null') || defaultPlans;
+
+    function savePlans() {
+      localStorage.setItem('crypton_plans', JSON.stringify(plans));
+    }
+
+    function renderPlans() {
+      const list = document.getElementById('planList');
+      if (plans.length === 0) {
+        list.innerHTML = '<div class="empty-msg">No study sessions scheduled yet. Add one above.</div>';
+        return;
+      }
+      list.innerHTML = plans.map(p => `
+        <div class="plan-item ${p.done ? 'done' : ''}">
+          <div>
+            <div class="plan-title">${p.topic}</div>
+            <div class="plan-sub">${p.subject} • ${p.time} • ${p.dur} min</div>
+          </div>
+          <div class="plan-actions">
+            <button class="btn btn-primary btn-sm" data-plan-start="${p.id}">Start</button>
+            <button class="btn btn-secondary btn-sm" data-plan-toggle="${p.id}">${p.done ? 'Undo' : 'Done'}</button>
+            <button class="btn btn-danger btn-sm" data-plan-del="${p.id}">×</button>
+          </div>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('[data-plan-start]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = plans.find(x => x.id === Number(btn.dataset.planStart));
+          if (!item) return;
+          activeSubject = item.subject;
+          document.querySelectorAll('.subj-btn').forEach(b => b.classList.toggle('active', b.dataset.subj === activeSubject));
+          setTimerMode('timer');
+          targetDurationSec = item.dur * 60;
+          countdownRemaining = targetDurationSec;
+          updateTimerVisual();
+          switchTab('focus');
+          showToast(`Loaded: ${item.topic} (${item.dur}m)`);
+        });
+      });
+
+      list.querySelectorAll('[data-plan-toggle]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = plans.find(x => x.id === Number(btn.dataset.planToggle));
+          if (item) { item.done = !item.done; savePlans(); renderPlans(); }
+        });
+      });
+
+      list.querySelectorAll('[data-plan-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          plans = plans.filter(x => x.id !== Number(btn.dataset.planDel));
+          savePlans();
+          renderPlans();
+        });
+      });
+    }
+
+    // ==================== FOCUS SOUNDS (OFFLINE WEB AUDIO API) ====================
+    let audioCtx = null;
+    let activeSoundNode = null;
+    let soundGain = null;
+    let currentSound = 'off';
+
+    function stopFocusSound() {
+      if (activeSoundNode) {
+        try {
+          if (Array.isArray(activeSoundNode)) activeSoundNode.forEach(n => n.stop());
+          else activeSoundNode.stop();
+        } catch {}
+        activeSoundNode = null;
+      }
+    }
+
+    function playFocusSound(type) {
+      stopFocusSound();
+      currentSound = type;
+      document.getElementById('soundActiveLabel').textContent = type === 'off' ? 'Off' : `Playing: ${type}`;
+      if (type === 'off') return;
+
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        soundGain = audioCtx.createGain();
+        const vol = Number(document.getElementById('soundVol').value) / 100;
+        soundGain.gain.value = vol * 0.25;
+        soundGain.connect(audioCtx.destination);
+
+        if (type === 'brown' || type === 'rain') {
+          const bufferSize = audioCtx.sampleRate * 3;
+          const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+          const out = buffer.getChannelData(0);
+          let lastOut = 0;
+          for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            if (type === 'brown') {
+              out[i] = (lastOut + 0.02 * white) / 1.02;
+              lastOut = out[i];
+              out[i] *= 3.2;
+            } else {
+              out[i] = (lastOut + 0.14 * white) / 1.14;
+              lastOut = out[i];
+              out[i] *= 1.6;
+            }
+          }
+          const src = audioCtx.createBufferSource();
+          src.buffer = buffer;
+          src.loop = true;
+
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = type === 'rain' ? 'bandpass' : 'lowpass';
+          filter.frequency.value = type === 'rain' ? 1100 : 380;
+          src.connect(filter);
+          filter.connect(soundGain);
+          src.start();
+          activeSoundNode = src;
+        } else if (type === 'ambient') {
+          const o1 = audioCtx.createOscillator();
+          const o2 = audioCtx.createOscillator();
+          o1.type = 'sine'; o2.type = 'sine';
+          o1.frequency.value = 174;
+          o2.frequency.value = 178; // gentle focus beat
+          o1.connect(soundGain); o2.connect(soundGain);
+          o1.start(); o2.start();
+          activeSoundNode = [o1, o2];
+        }
+      } catch {
+        showToast('Tap once to enable browser audio');
+      }
+    }
+
+    // ==================== TOAST & BEEP ====================
     let toastTimer = null;
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -1153,36 +1266,44 @@
       toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
     }
 
-    // ==================== SCREEN WAKE LOCK (PHONE & TABLET) ====================
-    async function requestWakeLock() {
-      if (!('wakeLock' in navigator)) return;
+    function playTone(freq = 780, dur = 0.2) {
       try {
-        wakeLock = await navigator.wakeLock.request('screen');
-        document.getElementById('wakeLockText').textContent = 'Screen awake: Active';
-        wakeLock.addEventListener('release', () => {
-          document.getElementById('wakeLockText').textContent = 'Screen lock: Normal';
-        });
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine'; osc.frequency.value = freq; gain.gain.value = 0.08;
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + dur);
       } catch {}
     }
 
+    // ==================== WAKE LOCK & APP/TAB SWITCH GUARD ====================
+    async function requestWakeLock() {
+      if (!('wakeLock' in navigator)) return;
+      try { wakeLock = await navigator.wakeLock.request('screen'); } catch {}
+    }
     async function releaseWakeLock() {
-      if (wakeLock) {
-        try { await wakeLock.release(); } catch {}
-        wakeLock = null;
-      }
-      document.getElementById('wakeLockText').textContent = 'Screen lock: Normal';
+      if (wakeLock) { try { await wakeLock.release(); } catch {} wakeLock = null; }
     }
 
+    // Regain-style App/Tab Leave Detection
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && isRunning) {
+      if (!isRunning || isOnBreak) return;
+
+      if (document.visibilityState === 'hidden') {
+        tabLeaveCount++;
+        document.getElementById('tabLeaveVal').textContent = tabLeaveCount;
+        document.getElementById('mentorAlertTabVal').textContent = `${alertCount} / ${tabLeaveCount}`;
+        triggerMentorAlert('Student switched app or left Crypton tab', true);
+      } else if (document.visibilityState === 'visible') {
         requestWakeLock();
+        showToast('App/Tab switch logged to Mentor Dashboard');
       }
     });
 
-    // ==================== LOAD FACE DETECTOR ====================
+    // ==================== FACE DETECTOR ====================
     async function initDetector() {
-      const dot = document.getElementById('engineDot');
-      const txt = document.getElementById('engineText');
+      const txt = document.getElementById('engineStatusText');
       try {
         const visionMod = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
         const fileset = await visionMod.FilesetResolver.forVisionTasks(
@@ -1192,67 +1313,43 @@
         try {
           faceDetector = await visionMod.FaceDetector.createFromOptions(fileset, {
             baseOptions: { modelAssetPath: modelUrl, delegate: 'GPU' },
-            runningMode: 'VIDEO',
-            minDetectionConfidence: 0.48
+            runningMode: 'VIDEO', minDetectionConfidence: 0.48
           });
         } catch {
           faceDetector = await visionMod.FaceDetector.createFromOptions(fileset, {
             baseOptions: { modelAssetPath: modelUrl, delegate: 'CPU' },
-            runningMode: 'VIDEO',
-            minDetectionConfidence: 0.48
+            runningMode: 'VIDEO', minDetectionConfidence: 0.48
           });
         }
         visionMode = 'mediapipe';
-        dot.classList.add('ready');
-        txt.textContent = 'Face check ready';
+        txt.textContent = 'Face detector ready';
       } catch {
         visionMode = 'fallback';
-        dot.classList.add('ready');
         txt.textContent = 'Local sensor ready';
       }
     }
     initDetector();
 
-    // ==================== HELPERS ====================
+    // ==================== HELPERS & FORMATTERS ====================
     const formatTime = (sec) => {
-      const h = String(Math.floor(sec / 3600)).padStart(2, '0');
-      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
-      const s = String(sec % 60).padStart(2, '0');
-      return `${h}:${m}:${s}`;
+      const s = Math.max(0, Math.floor(sec));
+      const h = String(Math.floor(s / 3600)).padStart(2, '0');
+      const m = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+      const r = String(s % 60).padStart(2, '0');
+      return `${h}:${m}:${r}`;
     };
-
     const formatMMSS = (sec) => {
-      const m = String(Math.floor(sec / 60)).padStart(2, '0');
-      const s = String(sec % 60).padStart(2, '0');
-      return `${m}:${s}`;
+      const s = Math.max(0, Math.floor(sec));
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
     };
 
-    function playTone(freq = 780, dur = 0.2) {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.value = freq;
-        gain.gain.value = 0.08;
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + dur);
-      } catch {}
-    }
-
-    // ==================== UI RENDERERS ====================
     function renderSubjectBars() {
       const total = Math.max(1, verifiedSec);
       const html = Object.entries(subjectTimes).map(([subj, secs]) => {
         const pct = verifiedSec > 0 ? Math.round((secs / total) * 100) : 0;
         return `
           <div class="sbar-row">
-            <div class="sbar-top">
-              <span><strong>${subj}</strong></span>
-              <span>${formatTime(secs)} (${pct}%)</span>
-            </div>
+            <div class="sbar-top"><span><strong>${subj}</strong></span><span>${formatTime(secs)} (${pct}%)</span></div>
             <div class="sbar-track"><div class="sbar-fill" style="width:${pct}%"></div></div>
           </div>
         `;
@@ -1261,17 +1358,59 @@
       document.getElementById('subjectBarsMentor').innerHTML = html;
     }
 
-    function updateProgressUI() {
-      const pct = Math.min(100, Math.round((verifiedSec / dailyGoalSec) * 100));
+    function renderLeaderboard() {
+      const all = [
+        ...groupPeers.map(p => ({ ...p, totalSec: p.baseSec + (isRunning ? Math.floor(verifiedSec * 0.4) : 0), isMe: false })),
+        { name: 'Priyanshu (You)', subject: activeSubject, totalSec: verifiedSec, status: currentStatus, isMe: true }
+      ].sort((a, b) => b.totalSec - a.totalSec);
+
+      const myRank = all.findIndex(x => x.isMe) + 1;
+      document.getElementById('myRankVal').textContent = `#${myRank}`;
+
+      document.getElementById('leaderboardList').innerHTML = all.map((u, idx) => `
+        <div class="lb-row ${u.isMe ? 'me' : ''}">
+          <div class="lb-left">
+            <div class="lb-rank">${idx + 1}</div>
+            <div>
+              <div class="lb-name">${u.name}</div>
+              <div class="lb-meta">${u.subject} • ${u.status}</div>
+            </div>
+          </div>
+          <div class="lb-time">${formatTime(u.totalSec)}</div>
+        </div>
+      `).join('');
+    }
+
+    function updateTimerVisual() {
+      const displayEl = document.getElementById('timerDisplay');
       const fill = document.getElementById('goalProgressFill');
+      const badge = document.getElementById('timerModeBadge');
+      let pct = 0;
+
+      if (timerMode === 'stopwatch') {
+        displayEl.textContent = formatTime(verifiedSec);
+        pct = Math.min(100, Math.round((verifiedSec / targetDurationSec) * 100));
+        badge.textContent = `Stopwatch • ${pct}%`;
+      } else if (timerMode === 'timer') {
+        displayEl.textContent = formatTime(countdownRemaining);
+        pct = Math.min(100, Math.round(((targetDurationSec - countdownRemaining) / targetDurationSec) * 100));
+        badge.textContent = 'Countdown';
+      } else {
+        displayEl.textContent = formatTime(countdownRemaining);
+        const denom = pomoPhase === 'focus' ? targetDurationSec : pomoBreakSec;
+        pct = Math.min(100, Math.round(((denom - countdownRemaining) / denom) * 100));
+        badge.textContent = pomoPhase === 'focus' ? `Pomodoro #${pomoRoundsCompleted + 1}` : 'Pomodoro Break';
+      }
+
       fill.style.width = `${pct}%`;
       fill.className = 'progress-fill';
       if (currentStatus === 'STUDYING') fill.classList.add('green');
       else if (currentStatus === 'BREAK') fill.classList.add('amber');
       else if (currentStatus === 'AWAY') fill.classList.add('red');
 
-      document.getElementById('goalPctText').textContent = `${pct}% of goal`;
       document.getElementById('activeSubjLabel').textContent = `Subject: ${activeSubject}`;
+      document.getElementById('pomoRoundLabel').textContent =
+        timerMode === 'pomodoro' ? `Rounds: ${pomoRoundsCompleted} • Verified: ${formatMMSS(verifiedSec)}` : `Verified: ${formatTime(verifiedSec)}`;
     }
 
     function drawFocusChart() {
@@ -1285,44 +1424,29 @@
       const ctx = canvas.getContext('2d');
       ctx.scale(dpr, dpr);
 
-      const W = rect.width;
-      const H = rect.height;
+      const W = rect.width, H = rect.height;
       const padL = 34, padR = 12, padT = 14, padB = 24;
-      const plotW = W - padL - padR;
-      const plotH = H - padT - padB;
-
+      const plotW = W - padL - padR, plotH = H - padT - padB;
       ctx.clearRect(0, 0, W, H);
 
-      ctx.strokeStyle = '#e5e7eb';
-      ctx.fillStyle = '#6b7280';
-      ctx.font = '10px -apple-system, sans-serif';
+      ctx.strokeStyle = '#e5e7eb'; ctx.fillStyle = '#6b7280'; ctx.font = '10px -apple-system, sans-serif';
       [0, 50, 100].forEach(val => {
         const y = padT + plotH - (val / 100) * plotH;
-        ctx.beginPath();
-        ctx.moveTo(padL, y);
-        ctx.lineTo(W - padR, y);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
         ctx.fillText(`${val}%`, 4, y + 3);
       });
 
       if (focusHistory.length === 0) {
-        ctx.fillStyle = '#6b7280';
-        ctx.font = '12px -apple-system, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('Start a session to record live focus data', W / 2, H / 2);
+        ctx.fillStyle = '#6b7280'; ctx.font = '12px -apple-system, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('Start a study session to plot live focus timeline', W / 2, H / 2);
         return;
       }
 
       const data = focusHistory.slice(-60);
       const barW = Math.max(3, plotW / Math.max(data.length, 20));
-
       data.forEach((pt, i) => {
         const x = padL + (i / Math.max(1, data.length - 1)) * (plotW - barW);
-        ctx.fillStyle = pt.status === 'STUDYING'
-          ? '#15803d'
-          : pt.status === 'BREAK'
-            ? '#d97706'
-            : '#be123c';
+        ctx.fillStyle = pt.status === 'STUDYING' ? '#15803d' : pt.status === 'BREAK' ? '#d97706' : '#be123c';
         ctx.fillRect(x, padT + plotH + 6, Math.max(2, barW - 1), 8);
       });
 
@@ -1330,30 +1454,22 @@
       data.forEach((pt, i) => {
         const x = padL + (data.length === 1 ? plotW / 2 : (i / (data.length - 1)) * plotW);
         const y = padT + plotH - (pt.pct / 100) * plotH;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       });
-      ctx.strokeStyle = '#2563eb';
-      ctx.lineWidth = 2;
-      ctx.stroke();
+      ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2; ctx.stroke();
 
       if (data.length > 1) {
-        ctx.lineTo(padL + plotW, padT + plotH);
-        ctx.lineTo(padL, padT + plotH);
-        ctx.closePath();
-        ctx.fillStyle = 'rgba(37, 99, 235, 0.08)';
-        ctx.fill();
+        ctx.lineTo(padL + plotW, padT + plotH); ctx.lineTo(padL, padT + plotH);
+        ctx.closePath(); ctx.fillStyle = 'rgba(37, 99, 235, 0.08)'; ctx.fill();
       }
     }
 
-    // ==================== CAMERA DETECTION LOOP ====================
+    // ==================== VISION LOOP ====================
     function detectionLoop() {
       if (!isRunning) return;
-
       if (video.readyState >= 2 && video.videoWidth > 0) {
         if (hudCanvas.width !== video.videoWidth || hudCanvas.height !== video.videoHeight) {
-          hudCanvas.width = video.videoWidth;
-          hudCanvas.height = video.videoHeight;
+          hudCanvas.width = video.videoWidth; hudCanvas.height = video.videoHeight;
         }
         hudCtx.clearRect(0, 0, hudCanvas.width, hudCanvas.height);
 
@@ -1367,59 +1483,48 @@
               const box = det.boundingBox;
               const kps = det.keypoints || [];
               let lookingAway = false;
-
               if (kps.length >= 3) {
                 const eyeSpan = Math.abs(kps[0].x - kps[1].x);
                 const eyeMidX = (kps[0].x + kps[1].x) / 2;
-                const noseShift = Math.abs(kps[2].x - eyeMidX);
-                if (eyeSpan > 0.02 && noseShift / eyeSpan > 0.58) lookingAway = true;
+                if (eyeSpan > 0.02 && Math.abs(kps[2].x - eyeMidX) / eyeSpan > 0.58) lookingAway = true;
               }
-
               latestFace = { present: true, lookingAway };
-              drawMinimalFocusBox(box, lookingAway);
+              drawFocusBox(box, lookingAway);
             } else {
               latestFace = { present: false, lookingAway: false };
             }
           } catch {}
         }
       }
-
       rafHandle = requestAnimationFrame(detectionLoop);
     }
 
-    function drawMinimalFocusBox(box, lookingAway) {
+    function drawFocusBox(box, lookingAway) {
       const { originX: x, originY: y, width: w, height: h } = box;
-      const corner = Math.min(w, h) * 0.18;
+      const c = Math.min(w, h) * 0.18;
       hudCtx.strokeStyle = lookingAway ? '#f59e0b' : '#22c55e';
       hudCtx.lineWidth = 2.5;
       hudCtx.beginPath();
-      hudCtx.moveTo(x, y + corner); hudCtx.lineTo(x, y); hudCtx.lineTo(x + corner, y);
-      hudCtx.moveTo(x + w - corner, y); hudCtx.lineTo(x + w, y); hudCtx.lineTo(x + w, y + corner);
-      hudCtx.moveTo(x + w, y + h - corner); hudCtx.lineTo(x + w, y + h); hudCtx.lineTo(x + w - corner, y + h);
-      hudCtx.moveTo(x + corner, y + h); hudCtx.lineTo(x, y + h); hudCtx.lineTo(x, y + h - corner);
+      hudCtx.moveTo(x, y + c); hudCtx.lineTo(x, y); hudCtx.lineTo(x + c, y);
+      hudCtx.moveTo(x + w - c, y); hudCtx.lineTo(x + w, y); hudCtx.lineTo(x + w, y + c);
+      hudCtx.moveTo(x + w, y + h - c); hudCtx.lineTo(x + w, y + h); hudCtx.lineTo(x + w - c, y + h);
+      hudCtx.moveTo(x + c, y + h); hudCtx.lineTo(x, y + h); hudCtx.lineTo(x, y + h - c);
       hudCtx.stroke();
     }
 
     function analyzePixels() {
       aCtx.drawImage(video, 0, 0, 64, 48);
       const data = aCtx.getImageData(0, 0, 64, 48).data;
-
-      let totalLuma = 0;
-      let skinPixels = 0;
-      let centerPixels = 0;
-      let frameDiff = 0;
+      let totalLuma = 0, skinPixels = 0, centerPixels = 0, frameDiff = 0;
       const gray = new Float32Array(64 * 48);
 
       for (let i = 0, p = 0; i < data.length; i += 4, p++) {
         const r = data[i], g = data[i + 1], b = data[i + 2];
         const luma = 0.299 * r + 0.587 * g + 0.114 * b;
-        totalLuma += luma;
-        gray[p] = luma;
-
+        totalLuma += luma; gray[p] = luma;
         if (prevGrayFrame) frameDiff += Math.abs(luma - prevGrayFrame[p]);
 
-        const x = p % 64;
-        const y = Math.floor(p / 64);
+        const x = p % 64, y = Math.floor(p / 64);
         if (x >= 12 && x <= 52 && y >= 4 && y <= 44) {
           centerPixels++;
           const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
@@ -1427,31 +1532,36 @@
           if (cb >= 77 && cb <= 127 && cr >= 133 && cr <= 173 && luma > 35) skinPixels++;
         }
       }
-
       const avgDiff = prevGrayFrame ? frameDiff / (64 * 48) : 5;
       prevGrayFrame = gray;
-
-      return {
-        avgBrightness: totalLuma / (64 * 48),
-        skinRatio: skinPixels / centerPixels,
-        motionDiff: avgDiff
-      };
+      return { avgBrightness: totalLuma / (64 * 48), skinRatio: skinPixels / centerPixels, motionDiff: avgDiff };
     }
 
     // ==================== 1-SECOND TICK ====================
     function onTick() {
       if (!isRunning) return;
 
+      // Handle Pomodoro Auto-Break or Manual Break
       if (isOnBreak) {
-        if (breakRemaining > 0) {
-          breakRemaining--;
-          document.getElementById('breakTimeVal').textContent = formatMMSS(breakRemaining);
-          const pct = totalTrackedSec > 0 ? Math.round((verifiedSec / totalTrackedSec) * 100) : 100;
-          focusHistory.push({ pct, status: 'BREAK' });
-          drawFocusChart();
+        if (timerMode === 'pomodoro' && pomoPhase === 'break') {
+          countdownRemaining--;
+          updateTimerVisual();
+          if (countdownRemaining <= 0) {
+            pomoPhase = 'focus';
+            isOnBreak = false;
+            countdownRemaining = targetDurationSec;
+            playTone(660, 0.3);
+            setStatus('STUDYING', `Pomodoro Round #${pomoRoundsCompleted + 1} started`);
+            addLog(`Pomodoro break over — Round #${pomoRoundsCompleted + 1} started.`, 'info');
+            showToast('Break over! Next Pomodoro round started');
+          }
         } else {
-          toggleBreak();
+          if (breakRemaining > 0) breakRemaining--;
+          else toggleBreak();
         }
+        const pct = totalTrackedSec > 0 ? Math.round((verifiedSec / totalTrackedSec) * 100) : 100;
+        focusHistory.push({ pct, status: 'BREAK' });
+        drawFocusChart();
         return;
       }
 
@@ -1460,7 +1570,7 @@
       let issueReason = null;
 
       if (px.avgBrightness < 22) {
-        issueReason = 'Camera lens blocked or room too dark';
+        issueReason = 'Camera lens blocked or too dark';
         staticFrameStreak = 0;
       } else if (visionMode === 'mediapipe' && faceDetector) {
         if (!latestFace.present) {
@@ -1469,14 +1579,11 @@
         } else {
           if (px.motionDiff < 0.35) staticFrameStreak++;
           else staticFrameStreak = 0;
-
-          if (staticFrameStreak >= 18) {
-            issueReason = 'Static image detected (no natural movement)';
-          }
+          if (staticFrameStreak >= 18) issueReason = 'Static frozen frame (possible photo spoof)';
         }
       } else {
         if (baselineSkinRatio > 0.03 && px.skinRatio < baselineSkinRatio * 0.32) {
-          issueReason = 'Student stepped away from desk';
+          issueReason = 'Student left the study desk';
         }
       }
 
@@ -1487,7 +1594,7 @@
 
         if (awayStreak >= config.awayThresholdSec && !alertSentForCurrentAbsence) {
           alertSentForCurrentAbsence = true;
-          triggerMentorAlert(issueReason);
+          triggerMentorAlert(issueReason, false);
         }
       } else {
         if (awayStreak > 0) document.getElementById('studentAlertBox').classList.remove('show');
@@ -1496,11 +1603,10 @@
         verifiedSec++;
         subjectTimes[activeSubject]++;
         secondsSinceLastProof++;
+        if (verifiedSec === 60) markStudiedToday();
 
         document.getElementById('awayChip').textContent = 'Away: 0s';
-        const note = latestFace.lookingAway
-          ? 'Present — looking away from desk'
-          : `Verified at desk (${activeSubject})`;
+        const note = latestFace.lookingAway ? 'Present — looking sideways' : `Verified studying (${activeSubject})`;
         setStatus('STUDYING', note);
 
         const remainingProof = Math.max(0, config.proofIntervalSec - secondsSinceLastProof);
@@ -1510,12 +1616,37 @@
           secondsSinceLastProof = 0;
           captureProof('Auto');
         }
+
+        // Countdown / Pomodoro progression
+        if (timerMode === 'timer' || (timerMode === 'pomodoro' && pomoPhase === 'focus')) {
+          countdownRemaining--;
+          if (countdownRemaining <= 0) {
+            playTone(880, 0.35);
+            if (timerMode === 'pomodoro') {
+              pomoRoundsCompleted++;
+              document.getElementById('pomoCountVal').textContent = pomoRoundsCompleted;
+              pomoPhase = 'break';
+              isOnBreak = true;
+              countdownRemaining = pomoBreakSec;
+              setStatus('BREAK', `Pomodoro #${pomoRoundsCompleted} done! Take a short break`);
+              addLog(`Completed Pomodoro Round #${pomoRoundsCompleted}.`, 'info');
+              showToast(`Pomodoro #${pomoRoundsCompleted} complete! Break started`);
+            } else {
+              strictUnlocked = true;
+              addLog(`Countdown target (${Math.round(targetDurationSec / 60)}m) completed!`, 'info');
+              saveStudyStamp();
+              stopSession(true);
+              showToast('Study goal completed & stamped!');
+              return;
+            }
+          }
+        }
       }
 
+      // Sync Metrics
       const formatted = formatTime(verifiedSec);
       const focusPct = totalTrackedSec > 0 ? Math.round((verifiedSec / totalTrackedSec) * 100) : 100;
 
-      document.getElementById('timerDisplay').textContent = formatted;
       document.getElementById('mentorStudyTime').textContent = formatted;
       document.getElementById('tileStudyTime').textContent = formatted;
       document.getElementById('tileSubj').textContent = activeSubject;
@@ -1523,12 +1654,13 @@
       document.getElementById('mentorFocusScore').textContent = `${focusPct}%`;
 
       focusHistory.push({ pct: focusPct, status: currentStatus });
-      updateProgressUI();
+      updateTimerVisual();
       renderSubjectBars();
+      renderLeaderboard();
       drawFocusChart();
     }
 
-    // ==================== CONTROLS ====================
+    // ==================== SESSION START / STOP / BREAK ====================
     async function startSession() {
       try {
         stream = await navigator.mediaDevices.getUserMedia({
@@ -1538,17 +1670,24 @@
         video.srcObject = stream;
         await video.play();
       } catch {
-        showToast('Camera permission needed. Allow front camera access in browser settings.');
+        showToast('Front camera permission required to start session');
         return;
       }
 
       await requestWakeLock();
+      strictMode = document.getElementById('strictModeToggle').checked;
+      strictUnlocked = false;
+      pomoPhase = 'focus';
+      countdownRemaining = targetDurationSec;
+      pomoBreakSec = targetDurationSec <= 60 ? 20 : (targetDurationSec >= 3000 ? 600 : 300);
 
       document.getElementById('camPlaceholder').style.display = 'none';
       document.getElementById('startBtn').disabled = true;
-      document.getElementById('breakBtn').disabled = false;
+      document.getElementById('breakBtn').disabled = strictMode;
       document.getElementById('proofBtn').disabled = false;
       document.getElementById('stopBtn').disabled = false;
+      document.getElementById('strictModeToggle').disabled = true;
+      document.getElementById('wakeLockText').textContent = strictMode ? 'Strict Guard: LOCKED' : 'App-switch guard: Active';
 
       isRunning = true;
       isOnBreak = false;
@@ -1557,30 +1696,34 @@
       secondsSinceLastProof = 0;
       alertSentForCurrentAbsence = false;
 
-      setTimeout(() => {
-        const sample = analyzePixels();
-        baselineSkinRatio = sample.skinRatio;
-      }, 700);
+      setTimeout(() => { baselineSkinRatio = analyzePixels().skinRatio; }, 700);
 
-      setStatus('STUDYING', `Monitoring active (${activeSubject})`);
-      addLog(`Started study session (${activeSubject}).`, 'info');
-      showToast('Study session started');
+      setStatus('STUDYING', `Monitoring ${activeSubject} (${timerMode})`);
+      addLog(`Started ${timerMode} session — ${activeSubject}${strictMode ? ' [Strict Mode]' : ''}.`, 'info');
+      showToast(strictMode ? 'Strict Mode Active — App-switch guard ON' : 'Study session started');
 
       detectionLoop();
       tickHandle = setInterval(onTick, 1000);
     }
 
-    async function stopSession() {
+    async function stopSession(force = false) {
+      if (isRunning && strictMode && !strictUnlocked && !force) {
+        document.getElementById('pinUnlockBox').classList.add('show');
+        showToast('Strict Mode ON — Enter Parent PIN (1234) to exit early');
+        return;
+      }
+
+      if (verifiedSec >= 10 && stream && video.readyState >= 2) {
+        saveStudyStamp();
+      }
+
       isRunning = false;
       isOnBreak = false;
       clearInterval(tickHandle);
       cancelAnimationFrame(rafHandle);
       hudCtx.clearRect(0, 0, hudCanvas.width, hudCanvas.height);
 
-      if (stream) {
-        stream.getTracks().forEach(t => t.stop());
-        stream = null;
-      }
+      if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
       video.srcObject = null;
       await releaseWakeLock();
 
@@ -1590,14 +1733,17 @@
       document.getElementById('breakBtn').textContent = '5-Min Break';
       document.getElementById('proofBtn').disabled = true;
       document.getElementById('stopBtn').disabled = true;
+      document.getElementById('strictModeToggle').disabled = false;
+      document.getElementById('pinUnlockBox').classList.remove('show');
       document.getElementById('studentAlertBox').classList.remove('show');
       document.getElementById('nextProofChip').textContent = 'Next proof: --';
       document.getElementById('awayChip').textContent = 'Away: 0s';
+      document.getElementById('wakeLockText').textContent = 'App-switch guard: Ready';
 
       setStatus('IDLE', 'Session ended');
-      updateProgressUI();
-      addLog(`Session ended. Total verified time: ${formatTime(verifiedSec)}.`, 'info');
-      showToast('Session ended');
+      updateTimerVisual();
+      renderLeaderboard();
+      addLog(`Session ended. Verified self-study: ${formatTime(verifiedSec)}.`, 'info');
     }
 
     function toggleBreak() {
@@ -1606,53 +1752,44 @@
       const btn = document.getElementById('breakBtn');
       if (isOnBreak) {
         btn.textContent = 'Resume Study';
-        awayStreak = 0;
-        alertSentForCurrentAbsence = false;
+        awayStreak = 0; alertSentForCurrentAbsence = false;
         hudCtx.clearRect(0, 0, hudCanvas.width, hudCanvas.height);
         document.getElementById('studentAlertBox').classList.remove('show');
-        setStatus('BREAK', 'On scheduled break — alerts paused');
-        addLog('Student started a 5-min break.', 'warn');
+        setStatus('BREAK', 'Scheduled break — alerts paused');
+        addLog('Student took a scheduled break.', 'warn');
       } else {
         btn.textContent = '5-Min Break';
         setStatus('STUDYING', `Resumed ${activeSubject}`);
         addLog(`Student resumed ${activeSubject}.`, 'info');
       }
-      updateProgressUI();
+      updateTimerVisual();
     }
 
-    function triggerMentorAlert(reason) {
+    function triggerMentorAlert(reason, isTabSwitch = false) {
       alertCount++;
       unreadAlerts++;
-      playTone(840, 0.24);
+      playTone(860, 0.24);
 
       document.getElementById('alertCountVal').textContent = alertCount;
-      document.getElementById('mentorAlertProofVal').textContent = `${alertCount} / ${proofCount}`;
+      document.getElementById('mentorAlertTabVal').textContent = `${alertCount} / ${tabLeaveCount}`;
       updateBadges();
 
       const box = document.getElementById('studentAlertBox');
-      box.textContent = `Reported to Parent/Mentor: ${reason} (${config.awayThresholdSec}s). Study timer paused.`;
+      box.textContent = `Reported to Parent/Mentor: ${reason}. ${isTabSwitch ? 'Stay inside Crypton!' : 'Study timer paused.'}`;
       box.classList.add('show');
 
-      addLog(`ALERT: ${reason} — study timer paused.`, 'danger');
+      addLog(`ALERT: ${reason}.`, 'danger');
     }
 
-    // Center-cropped 4:3 proof capture (prevents stretching on portrait phones)
-    function captureProof(tag) {
-      if (!isRunning || video.readyState < 2) return;
-
+    // Center-cropped 4:3 snapshot helper
+    function captureCleanCanvasImage(watermarkPrefix) {
       const vw = video.videoWidth || 640;
       const vh = video.videoHeight || 480;
       const targetRatio = 4 / 3;
       const srcRatio = vw / vh;
       let sx = 0, sy = 0, sw = vw, sh = vh;
-
-      if (srcRatio > targetRatio) {
-        sw = vh * targetRatio;
-        sx = (vw - sw) / 2;
-      } else {
-        sh = vw / targetRatio;
-        sy = (vh - sh) / 2;
-      }
+      if (srcRatio > targetRatio) { sw = vh * targetRatio; sx = (vw - sw) / 2; }
+      else { sh = vw / targetRatio; sy = (vh - sh) / 2; }
 
       pCtx.save();
       pCtx.translate(360, 0);
@@ -1664,15 +1801,18 @@
       pCtx.fillStyle = 'rgba(17, 24, 39, 0.82)';
       pCtx.fillRect(0, 240, 360, 30);
       pCtx.fillStyle = '#ffffff';
-      pCtx.font = '600 12px -apple-system, sans-serif';
-      pCtx.fillText(`CRYPTON VERIFIED  •  ${activeSubject.toUpperCase()}  •  ${now}`, 10, 259);
+      pCtx.font = '600 11px -apple-system, sans-serif';
+      pCtx.fillText(`${watermarkPrefix}  •  ${now}`, 10, 259);
+      return pCanvas.toDataURL('image/jpeg', 0.65);
+    }
 
-      const dataUrl = pCanvas.toDataURL('image/jpeg', 0.68);
+    function captureProof(tag) {
+      if (!isRunning || video.readyState < 2) return;
+      const dataUrl = captureCleanCanvasImage(`CRYPTON VERIFIED • ${activeSubject.toUpperCase()}`);
       const sizeKB = Math.round((dataUrl.length * 3) / 4 / 1024);
 
       proofCount++;
       document.getElementById('proofCountVal').textContent = proofCount;
-      document.getElementById('mentorAlertProofVal').textContent = `${alertCount} / ${proofCount}`;
 
       const grid = document.getElementById('proofGrid');
       if (proofCount === 1) grid.innerHTML = '';
@@ -1703,19 +1843,13 @@
       liveTile.dataset.status = status;
 
       if (status === 'STUDYING') {
-        wrap.classList.add('status-studying');
-        liveTag.classList.add('green');
-        tileTag.classList.add('green');
+        wrap.classList.add('status-studying'); liveTag.classList.add('green'); tileTag.classList.add('green');
         mentorStatus.style.color = 'var(--green)';
       } else if (status === 'BREAK') {
-        wrap.classList.add('status-break');
-        liveTag.classList.add('amber');
-        tileTag.classList.add('amber');
+        wrap.classList.add('status-break'); liveTag.classList.add('amber'); tileTag.classList.add('amber');
         mentorStatus.style.color = 'var(--amber)';
       } else if (status === 'AWAY') {
-        wrap.classList.add('status-away');
-        liveTag.classList.add('red');
-        tileTag.classList.add('red');
+        wrap.classList.add('status-away'); liveTag.classList.add('red'); tileTag.classList.add('red');
         mentorStatus.style.color = 'var(--red)';
       } else {
         mentorStatus.style.color = 'var(--muted)';
@@ -1745,6 +1879,47 @@
       });
     }
 
+    // ==================== YOUTUBE STUDY MODE (SHORTS BLOCKER) ====================
+    function extractYouTubeId(urlStr) {
+      try {
+        const u = new URL(urlStr);
+        if (u.pathname.includes('/shorts/')) return 'SHORTS_BLOCKED';
+        if (u.hostname.includes('youtu.be')) return u.pathname.slice(1).split('?')[0];
+        if (u.pathname.includes('/live/')) return u.pathname.split('/live/')[1].split('/')[0];
+        if (u.pathname.includes('/embed/')) return u.pathname.split('/embed/')[1].split('/')[0];
+        return u.searchParams.get('v');
+      } catch {
+        return null;
+      }
+    }
+
+    document.getElementById('ytForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = document.getElementById('ytInput').value.trim();
+      const id = extractYouTubeId(val);
+      if (id === 'SHORTS_BLOCKED') {
+        playTone(420, 0.25);
+        showToast('YouTube Shorts blocked in Study Mode!');
+        addLog('Blocked attempt to open YouTube Shorts in Study Mode.', 'warn');
+        return;
+      }
+      if (!id) {
+        showToast('Paste a valid YouTube lecture URL');
+        return;
+      }
+      document.getElementById('ytIframe').src = `https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1`;
+      document.getElementById('ytFrameWrap').classList.add('show');
+      document.getElementById('ytHint').style.display = 'none';
+      showToast('Lecture loaded cleanly (No Shorts / Feed)');
+    });
+
+    document.getElementById('ytClearBtn').addEventListener('click', () => {
+      document.getElementById('ytInput').value = '';
+      document.getElementById('ytIframe').src = '';
+      document.getElementById('ytFrameWrap').classList.remove('show');
+      document.getElementById('ytHint').style.display = 'block';
+    });
+
     // ==================== WHATSAPP REPORT ====================
     function buildReportText() {
       const today = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
@@ -1756,11 +1931,11 @@
 
       return [
         `*Crypton — Daily Self-Study Report*`,
-        `Date: ${today}`,
+        `Date: ${today} | Streak: ${streakData.count}d`,
         `Student: Priyanshu (JEE Batch A)`,
         `Verified Study Time: *${formatTime(verifiedSec)}*`,
-        `Focus Score: *${focusPct}%*`,
-        `Proofs Logged: ${proofCount} | Alerts: ${alertCount}`,
+        `Focus Score: *${focusPct}%* | Pomodoros: ${pomoRoundsCompleted}`,
+        `Proofs: ${proofCount} | Alerts: ${alertCount} | Tab Leaves: ${tabLeaveCount}`,
         ``,
         `*Subjects:*`,
         subjectsLine
@@ -1772,32 +1947,42 @@
     }
 
     async function copyReport() {
-      try {
-        await navigator.clipboard.writeText(buildReportText());
-        showToast('Study report copied');
-      } catch {
-        showToast('Copy failed — use WhatsApp button');
-      }
+      try { await navigator.clipboard.writeText(buildReportText()); showToast('Study report copied'); }
+      catch { showToast('Use WhatsApp button to share'); }
     }
 
-    // ==================== NAVIGATION & EVENTS ====================
+    // ==================== NAVIGATION & CONTROLS ====================
     function switchTab(tab) {
-      document.querySelectorAll('[data-tab]').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.tab === tab);
+      document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      ['focus', 'groups', 'planner', 'mentor'].forEach(v => {
+        document.getElementById(`${v}View`).classList.toggle('active', v === tab);
       });
-      document.getElementById('studentView').classList.toggle('active', tab === 'student');
-      document.getElementById('mentorView').classList.toggle('active', tab === 'mentor');
       window.scrollTo({ top: 0, behavior: 'smooth' });
-
       if (tab === 'mentor') {
-        unreadAlerts = 0;
-        updateBadges();
+        unreadAlerts = 0; updateBadges();
         requestAnimationFrame(drawFocusChart);
       }
+      if (tab === 'groups') renderLeaderboard();
     }
 
-    document.querySelectorAll('[data-tab]').forEach(btn => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    function setTimerMode(mode) {
+      timerMode = mode;
+      document.querySelectorAll('#timerModeSeg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.tmode === mode));
+      countdownRemaining = targetDurationSec;
+      pomoPhase = 'focus';
+      updateTimerVisual();
+    }
+
+    document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+    document.querySelectorAll('#timerModeSeg .seg-btn').forEach(b => b.addEventListener('click', () => {
+      if (isRunning) { showToast('End current session to switch timer mode'); return; }
+      setTimerMode(b.dataset.tmode);
+    }));
+
+    document.getElementById('presetSelect').addEventListener('change', (e) => {
+      targetDurationSec = Number(e.target.value);
+      countdownRemaining = targetDurationSec;
+      updateTimerVisual();
     });
 
     document.getElementById('modeSelect').addEventListener('change', (e) => {
@@ -1812,21 +1997,73 @@
       showToast(e.target.value === 'demo' ? 'Demo timing active (15s / 5s)' : 'Real timing active (30m / 2m)');
     });
 
-    document.getElementById('goalSelect').addEventListener('change', (e) => {
-      dailyGoalSec = Number(e.target.value);
-      updateProgressUI();
-    });
-
     document.querySelectorAll('.subj-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.subj-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         activeSubject = btn.dataset.subj;
         document.getElementById('tileSubj').textContent = activeSubject;
-        updateProgressUI();
-        renderSubjectBars();
+        updateTimerVisual(); renderSubjectBars(); renderLeaderboard();
         if (isRunning) addLog(`Switched subject to ${activeSubject}.`, 'info');
       });
+    });
+
+    document.querySelectorAll('#soundPills .sound-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#soundPills .sound-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        playFocusSound(btn.dataset.sound);
+      });
+    });
+
+    document.getElementById('soundVol').addEventListener('input', (e) => {
+      document.getElementById('soundVolText').textContent = `${e.target.value}%`;
+      if (soundGain) soundGain.gain.value = (Number(e.target.value) / 100) * 0.25;
+    });
+
+    document.getElementById('pinUnlockBtn').addEventListener('click', () => {
+      const pin = document.getElementById('pinInput').value.trim();
+      if (pin === '1234') {
+        strictUnlocked = true;
+        document.getElementById('pinInput').value = '';
+        stopSession(true);
+        showToast('Unlocked via Parent PIN');
+      } else {
+        showToast('Wrong PIN (Demo PIN: 1234)');
+      }
+    });
+
+    document.getElementById('plannerForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const topic = document.getElementById('planTopic').value.trim();
+      if (!topic) return;
+      plans.unshift({
+        id: Date.now(),
+        topic,
+        subject: document.getElementById('planSubject').value,
+        time: document.getElementById('planTime').value,
+        dur: Number(document.getElementById('planDur').value),
+        done: false
+      });
+      document.getElementById('planTopic').value = '';
+      savePlans(); renderPlans();
+      showToast('Study block added to Schedule');
+    });
+
+    document.getElementById('joinRoomBtn').addEventListener('click', () => {
+      const code = document.getElementById('roomCodeInput').value.trim().toUpperCase();
+      if (!code) { showToast('Enter a room code first'); return; }
+      showToast(`Joined Focus Room: ${code}`);
+      document.getElementById('roomCodeInput').value = '';
+    });
+
+    document.getElementById('fullscreenBtn').addEventListener('click', async () => {
+      try {
+        if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+        else await document.exitFullscreen();
+      } catch {
+        showToast('Fullscreen not supported on this browser');
+      }
     });
 
     function applyBatchFilter(filter) {
@@ -1846,14 +2083,13 @@
 
     document.getElementById('warningForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      const input = document.getElementById('warningInput');
-      const msg = input.value.trim();
+      const msg = document.getElementById('warningInput').value.trim();
       if (!msg) return;
       playTone(640, 0.22);
       document.getElementById('mentorPingText').textContent = `Mentor: ${msg}`;
       document.getElementById('mentorPingBox').classList.add('show');
       addLog(`Mentor ping sent: "${msg}"`, 'warn');
-      showToast('Warning sent to Study Desk');
+      showToast('Ping sent to Focus Desk');
     });
 
     document.getElementById('dismissPingBtn').addEventListener('click', () => {
@@ -1863,7 +2099,8 @@
     document.getElementById('startBtn').addEventListener('click', startSession);
     document.getElementById('breakBtn').addEventListener('click', toggleBreak);
     document.getElementById('proofBtn').addEventListener('click', () => captureProof('Manual'));
-    document.getElementById('stopBtn').addEventListener('click', stopSession);
+    document.getElementById('stopBtn').addEventListener('click', () => stopSession(false));
+    document.getElementById('saveStampNowBtn').addEventListener('click', saveStudyStamp);
 
     document.getElementById('waShareStudentBtn').addEventListener('click', shareWhatsApp);
     document.getElementById('waShareMentorBtn').addEventListener('click', shareWhatsApp);
@@ -1873,8 +2110,13 @@
     window.addEventListener('resize', drawFocusChart);
     window.addEventListener('orientationchange', () => setTimeout(drawFocusChart, 200));
 
+    // Initial Renders
+    updateStreakUI();
     renderSubjectBars();
-    updateProgressUI();
+    renderLeaderboard();
+    renderStamps();
+    renderPlans();
+    updateTimerVisual();
   </script>
 </body>
 </html>
